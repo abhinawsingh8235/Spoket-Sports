@@ -1,3 +1,4 @@
+import { getImageUrl } from '../../utils/imageUrl'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
@@ -175,7 +176,7 @@ export default function ProductDetail() {
                 <div key={idx} className="w-full h-full">
                   {shouldRender ? (
                     <ImageWithFallback
-                      src={img.url}
+                      src={getImageUrl(img.url)}
                       srcSet={img.srcSet}
                       sizes="(max-width: 1023px) 100vw, 50vw"
                       alt={`${product.name} image ${idx + 1}`}
@@ -226,7 +227,7 @@ export default function ProductDetail() {
                   }`}
                 >
                   <ImageWithFallback
-                    src={img.url}
+                    src={getImageUrl(img.url)}
                     alt={`${product.name} thumbnail ${idx + 1}`}
                     width={64}
                     height={64}

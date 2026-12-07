@@ -1,5 +1,6 @@
 import apiClient from './client'
-import { MOCK_PRODUCTS } from '../mock/products'
+import { getMockProducts, saveMockProducts } from './mockStore'
+import { createAdminProduct, updateAdminProduct, deleteAdminProduct } from './adminProducts'
 
 const useMock = () => import.meta.env.VITE_USE_MOCK === 'true'
 
@@ -11,7 +12,7 @@ function activePrice(product) {
 
 export async function getProducts({ category = '', q = '', sort = '' } = {}) {
   if (useMock()) {
-    let items = MOCK_PRODUCTS.filter((p) => p.is_active)
+    let items = getMockProducts().filter((p) => p.is_active)
 
     if (category && category !== 'All') {
       items = items.filter(
@@ -50,7 +51,7 @@ export async function getProducts({ category = '', q = '', sort = '' } = {}) {
 
 export async function getProductById(id) {
   if (useMock()) {
-    const found = MOCK_PRODUCTS.find((p) => String(p.id) === String(id))
+    const found = getMockProducts().find((p) => String(p.id) === String(id))
     if (!found) {
       throw new Error('Product not found')
     }
@@ -60,3 +61,14 @@ export async function getProductById(id) {
   const { data } = await apiClient.get(`/products/${id}`)
   return data
 }
+
+// Admin: the full list, including products that are switched off.
+export async function getAllProductsForAdmin() {
+  if (useMock()) {
+    return { items: getMockProducts() }
+  }
+  const { data } = await apiClient.get('/products', { params: { include: 'all' } })
+  return data
+}
+
+export { createAdminProduct, updateAdminProduct, deleteAdminProduct }

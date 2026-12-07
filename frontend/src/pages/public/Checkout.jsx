@@ -131,8 +131,8 @@ export default function Checkout() {
     })
   }
 
-  async function handlePaymentVerified(orderRes, customer) {
-    const verified = await verifyPayment(orderRes.order_no)
+  async function handlePaymentVerified(orderRes, customer, rzpResponse) {
+    const verified = await verifyPayment(orderRes.order_no, rzpResponse)
     clearCart()
     goToOrderPlaced({
       order_no: orderRes.order_no,
@@ -207,9 +207,9 @@ export default function Checkout() {
         orderNo: res.order_no,
         customerName: customer.name,
         customerPhone: customer.phone,
-        onSuccess: async () => {
+        onSuccess: async (rzpResponse) => {
           try {
-            await handlePaymentVerified(res, customer)
+            await handlePaymentVerified(res, customer, rzpResponse)
           } catch {
             handlePaymentPending(res, customer)
           }

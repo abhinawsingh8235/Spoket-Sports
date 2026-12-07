@@ -1,40 +1,18 @@
 import apiClient from './client'
-import { MOCK_PRODUCTS } from '../mock/products'
+import { getMockProducts, readJSON, writeJSON, MOCK_KEYS } from './mockStore'
 import { DEFAULT_SETTINGS, calculateOrderTotals, getSettings } from './settings'
 
 const useMock = () => import.meta.env.VITE_USE_MOCK === 'true'
-const MOCK_ORDERS_KEY = 'spoket_mock_orders'
+
+export const ORDER_STATUSES = ['placed', 'confirmed', 'shipped', 'delivered']
 
 export function readMockOrders() {
-  try {
-    const raw = localStorage.getItem(MOCK_ORDERS_KEY)
-    if (!raw) return []
-    const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
-  }
+  const list = readJSON(MOCK_KEYS.orders, [])
+  return Array.isArray(list) ? list : []
 }
 
 export function writeMockOrders(orders) {
-  try {
-    localStorage.setItem(MOCK_ORDERS_KEY, JSON.stringify(orders))
-  } catch {
-    // Ignore storage errors
-  }
-}
-
-function getMockProductsPool() {
-  try {
-    const raw = localStorage.getItem('spoket_mock_products')
-    if (raw) {
-      const parsed = JSON.parse(raw)
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed
-    }
-  } catch {
-    // Ignore storage errors
-  }
-  return MOCK_PRODUCTS
+  return writeJSON(MOCK_KEYS.orders, orders)
 }
 
 function formatMockOrderNo(seq) {
@@ -48,7 +26,7 @@ function formatMockOrderNo(seq) {
 export async function createOrder({ customer, items, payment_method }) {
   if (useMock()) {
     const settings = await getSettings().catch(() => DEFAULT_SETTINGS)
-    const catalog = getMockProductsPool()
+    const catalog = getMockProducts()
     const byId = new Map(catalog.map((p) => [p.id, p]))
 
     const resolvedItems = items.map((entry) => {
@@ -121,7 +99,10 @@ export async function createOrder({ customer, items, payment_method }) {
   return data
 }
 
-export async function verifyPayment(orderNo) {
+// rzp is the response Razorpay Checkout gives on success:
+// { razorpay_payment_id, razorpay_order_id, razorpay_signature }.
+// The backend checks the signature; it never trusts order_no alone.
+export async function verifyPayment(orderNo, rzp = {}) {
   if (useMock()) {
     const existing = readMockOrders()
     const updated = existing.map((o) =>
@@ -133,6 +114,9 @@ export async function verifyPayment(orderNo) {
 
   const { data } = await apiClient.post('/payments/verify', {
     order_no: orderNo,
+    razorpay_payment_id: rzp.razorpay_payment_id,
+    razorpay_order_id: rzp.razorpay_order_id,
+    razorpay_signature: rzp.razorpay_signature,
   })
   return data
 }
@@ -162,5 +146,35 @@ export async function trackOrder({ no, phone }) {
   const { data } = await apiClient.get('/orders/track', {
     params: { no, phone },
   })
+  return data
+}
+
+// Admin
+export async function getAdminOrders({ status = '' } = {}) {
+  if (useMock()) {
+    let items = readMockOrders()
+    if (status) items = items.filter((o) => o.status === status)
+    return { items }
+  }
+
+  const { data } = await apiClient.get('/orders', {
+    params: status ? { status } : {},
+  })
+  return data
+}
+
+export async function updateOrderStatus(id, status) {
+  if (useMock()) {
+    const list = readMockOrders()
+    const index = list.findIndex((o) => String(o.id) === String(id))
+    if (index < 0) throw new Error('Order not found')
+    const updated = { ...list[index], status }
+    const next = [...list]
+    next[index] = updated
+    writeMockOrders(next)
+    return updated
+  }
+
+  const { data } = await apiClient.patch(`/orders/${id}`, { status })
   return data
 }

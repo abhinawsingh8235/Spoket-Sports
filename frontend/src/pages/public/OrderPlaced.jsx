@@ -70,8 +70,8 @@ export default function OrderPlaced() {
   const paymentStatus = order?.payment_status || 'cash_on_delivery'
   const isPending = paymentStatus === 'pending'
 
-  async function completeVerification() {
-    const verified = await verifyPayment(orderNo)
+  async function completeVerification(rzpResponse) {
+    const verified = await verifyPayment(orderNo, rzpResponse)
     const nextStatus = verified.payment_status || 'paid'
     clearCart()
     setOrder((prev) => {
@@ -104,9 +104,9 @@ export default function OrderPlaced() {
       orderNo,
       customerName: order.customerName,
       customerPhone: order.customerPhone,
-      onSuccess: async () => {
+      onSuccess: async (rzpResponse) => {
         try {
-          await completeVerification()
+          await completeVerification(rzpResponse)
         } finally {
           setRetrying(false)
         }

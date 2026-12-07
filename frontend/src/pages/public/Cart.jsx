@@ -1,3 +1,4 @@
+import { getImageUrl } from '../../utils/imageUrl'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Minus, Plus, Trash2, ShoppingBag, ArrowRight } from 'lucide-react'
@@ -104,7 +105,7 @@ export default function Cart() {
                   className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-bg overflow-hidden shrink-0"
                 >
                   <ImageWithFallback
-                    src={item.image_url}
+                    src={getImageUrl(item.image_url)}
                     alt={item.name}
                     width={96}
                     height={96}

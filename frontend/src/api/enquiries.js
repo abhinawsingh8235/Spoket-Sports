@@ -1,25 +1,15 @@
 import apiClient from './client'
+import { readJSON, writeJSON, MOCK_KEYS } from './mockStore'
 
 const useMock = () => import.meta.env.VITE_USE_MOCK === 'true'
-const MOCK_ENQUIRIES_KEY = 'spoket_mock_enquiries'
 
 export function readMockEnquiries() {
-  try {
-    const raw = localStorage.getItem(MOCK_ENQUIRIES_KEY)
-    if (!raw) return []
-    const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
-  }
+  const list = readJSON(MOCK_KEYS.enquiries, [])
+  return Array.isArray(list) ? list : []
 }
 
 export function writeMockEnquiries(list) {
-  try {
-    localStorage.setItem(MOCK_ENQUIRIES_KEY, JSON.stringify(list))
-  } catch {
-    // Ignore storage errors
-  }
+  return writeJSON(MOCK_KEYS.enquiries, list)
 }
 
 export async function submitEnquiry({ name, phone, message }) {
@@ -38,5 +28,29 @@ export async function submitEnquiry({ name, phone, message }) {
   }
 
   const { data } = await apiClient.post('/enquiries', { name, phone, message })
+  return data
+}
+
+// Admin
+export async function getAdminEnquiries() {
+  if (useMock()) {
+    return { items: readMockEnquiries() }
+  }
+  const { data } = await apiClient.get('/enquiries')
+  return data
+}
+
+export async function setEnquiryDone(id, isDone) {
+  if (useMock()) {
+    const list = readMockEnquiries()
+    const index = list.findIndex((e) => String(e.id) === String(id))
+    if (index < 0) throw new Error('Enquiry not found')
+    const updated = { ...list[index], is_done: isDone }
+    const next = [...list]
+    next[index] = updated
+    writeMockEnquiries(next)
+    return updated
+  }
+  const { data } = await apiClient.patch(`/enquiries/${id}`, { is_done: isDone })
   return data
 }

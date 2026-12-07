@@ -1,3 +1,4 @@
+import { getImageUrl } from '../utils/imageUrl'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ShoppingCart, Check } from 'lucide-react'
@@ -31,7 +32,7 @@ export default function ProductCard({ product, eager = false, onAddToCart }) {
       >
         <div className="aspect-square w-full bg-bg overflow-hidden">
           <ImageWithFallback
-            src={firstImage ? firstImage.url : ''}
+            src={getImageUrl(firstImage?.url)}
             srcSet={firstImage && firstImage.srcSet ? firstImage.srcSet : undefined}
             sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
             alt={`${product.brand} ${product.name}`}

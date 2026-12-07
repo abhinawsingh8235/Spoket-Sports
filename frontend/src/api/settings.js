@@ -1,4 +1,5 @@
 import apiClient from './client'
+import { readJSON, writeJSON, MOCK_KEYS } from './mockStore'
 
 const useMock = () => import.meta.env.VITE_USE_MOCK === 'true'
 
@@ -33,17 +34,23 @@ export function calculateOrderTotals(subtotal, settings = DEFAULT_SETTINGS) {
 
 export async function getSettings() {
   if (useMock()) {
-    try {
-      const saved = localStorage.getItem('spoket_mock_settings')
-      if (saved) {
-        return { ...DEFAULT_SETTINGS, ...JSON.parse(saved) }
-      }
-    } catch {
-      // Ignore storage errors
-    }
-    return DEFAULT_SETTINGS
+    const saved = readJSON(MOCK_KEYS.settings, null)
+    return saved ? { ...DEFAULT_SETTINGS, ...saved } : DEFAULT_SETTINGS
   }
 
   const { data } = await apiClient.get('/settings')
+  return data
+}
+
+export async function saveSettings(values) {
+  if (useMock()) {
+    const merged = { ...DEFAULT_SETTINGS, ...values }
+    if (!writeJSON(MOCK_KEYS.settings, merged)) {
+      throw new Error('Could not save. Your browser storage may be full.')
+    }
+    return merged
+  }
+
+  const { data } = await apiClient.put('/settings', values)
   return data
 }
