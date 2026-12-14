@@ -2,7 +2,11 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { pool } from '../db.js'
 import { HttpError } from '../errors.js'
-import { verifyPaymentSignature, verifyWebhookSignature } from '../services/razorpay.js'
+import {
+  verifyPaymentSignature,
+  verifyWebhookSignature,
+  fetchPayment,
+} from '../services/razorpay.js'
 
 const router = Router()
 
@@ -12,32 +16,6 @@ const verifySchema = z.object({
   razorpay_order_id: z.string().min(1),
   razorpay_signature: z.string().min(1),
 })
-
-// // Called by the browser after Razorpay says "success".
-// // Paid only when Razorpay's signature checks out.
-// router.post('/verify', async (req, res) => {
-//   const body = verifySchema.parse(req.body)
-//   const [rows] = await pool.query('SELECT id, razorpay_order_id FROM orders WHERE order_no = ?', [
-//     body.order_no,
-//   ])
-//   const order = rows[0]
-//   const failed = new HttpError(400, 'Payment could not be verified.')
-//   if (!order || order.razorpay_order_id !== body.razorpay_order_id) throw failed
-
-//   const valid = verifyPaymentSignature({
-//     orderId: body.razorpay_order_id,
-//     paymentId: body.razorpay_payment_id,
-//     signature: body.razorpay_signature,
-//   })
-//   if (!valid) throw failed
-
-//   await pool.query(
-//     "UPDATE orders SET payment_status = 'paid', razorpay_payment_id = ? WHERE id = ?",
-//     [body.razorpay_payment_id, order.id]
-//   )
-//   res.json({ payment_status: 'paid' })
-// })
-
 
 router.post('/verify', async (req, res) => {
   const body = verifySchema.parse(req.body)
@@ -69,8 +47,8 @@ router.post('/verify', async (req, res) => {
 
   if (!valid) throw failed
 
-  // Fetch payment details directly from Razorpay.
-  const payment = await getRazorpayPayment(body.razorpay_payment_id)
+  // Fetch the payment from Razorpay (or the order, in mock mode) and check it.
+  const payment = await fetchPayment(body.razorpay_payment_id, order)
 
   if (
     payment.order_id !== order.razorpay_order_id ||
@@ -90,42 +68,6 @@ router.post('/verify', async (req, res) => {
 
   res.json({ payment_status: 'paid' })
 })
-
-
-//// Razorpay calls this server-to-server. Raw body is kept by app.js.
-// router.post('/webhook', async (req, res) => {
-
-//   console.log('[Webhook] Request received from Razorpay')
-//   console.log(
-//     '[Webhook] Body is Buffer:', Buffer.isBuffer(req.body),
-//     '| Signature header present:', Boolean(req.get('x-razorpay-signature'))
-//   )
-//   console.log(
-//   '[Webhook] Secret configured:',
-//   Boolean(process.env.RAZORPAY_WEBHOOK_SECRET)
-//   )
-
-//   const valid = verifyWebhookSignature(req.body, req.get('x-razorpay-signature'))
-
-//   console.log('[Webhook] Signature valid:', valid)
-
-//   if (!valid) throw new HttpError(400, 'Invalid signature')
-
-//   const event = JSON.parse(req.body.toString('utf8'))
-
-//   console.log('[Webhook] Event received:', event.event)
-
-//   if (event.event === 'payment.captured') {
-//     const payment = event.payload?.payment?.entity
-//     if (payment?.order_id) {
-//       await pool.query(
-//         "UPDATE orders SET payment_status = 'paid', razorpay_payment_id = ? WHERE razorpay_order_id = ?",
-//         [payment.id, payment.order_id]
-//       )
-//     }
-//   }
-//   res.json({ ok: true })
-// })
 
 
 router.post('/webhook', async (req, res) => {

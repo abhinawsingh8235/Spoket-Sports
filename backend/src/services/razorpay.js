@@ -56,3 +56,18 @@ export function verifyWebhookSignature(rawBody, signature) {
     .digest('hex')
   return safeEqual(expected, signature || '')
 }
+
+// Asks Razorpay for the payment so we check its real status, amount and currency.
+// Mock mode has no Razorpay, so the payment is built from the order itself.
+export async function fetchPayment(paymentId, order) {
+  if (config.razorpay.mock) {
+    return {
+      id: paymentId,
+      order_id: order.razorpay_order_id,
+      status: 'captured',
+      currency: 'INR',
+      amount: order.total * 100,
+    }
+  }
+  return getClient().payments.fetch(paymentId)
+}
