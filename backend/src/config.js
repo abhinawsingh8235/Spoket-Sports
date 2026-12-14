@@ -5,6 +5,7 @@ const env = process.env
 export const config = {
   port: Number(env.PORT || 4000),
   corsOrigin: env.CORS_ORIGIN || 'http://localhost:5173',
+  frontendUrl: env.FRONTEND_URL || 'http://localhost:5173',
   uploadDir: env.UPLOAD_DIR || 'uploads',
   jwtSecret: env.JWT_SECRET || '',
   db: {
@@ -19,5 +20,9 @@ export const config = {
     keySecret: env.RAZORPAY_KEY_SECRET || '',
     webhookSecret: env.RAZORPAY_WEBHOOK_SECRET || '',
     mock: env.RAZORPAY_MOCK === 'true',
+  },
+  email: {
+    resendApiKey: env.RESEND_API_KEY || '',
+    from: env.RESEND_FROM_EMAIL || 'Spoket Sports <onboarding@resend.dev>',
   },
 }

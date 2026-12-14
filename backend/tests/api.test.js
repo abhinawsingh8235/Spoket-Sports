@@ -346,10 +346,21 @@ test('webhook: valid signature marks paid; invalid is refused', async () => {
   })
   const rzOrderId = order.body.razorpay.razorpay_order_id
   const payload = JSON.stringify({
-    event: 'payment.captured',
-    payload: { payment: { entity: { id: 'pay_hook_1', order_id: rzOrderId } } },
+  event: 'payment.captured',
+  payload: {
+      payment: {
+        entity: {
+          id: 'pay_hook_1',
+          order_id: rzOrderId,
+          amount: order.body.razorpay.amount,
+          currency: order.body.razorpay.currency,
+        },
+      },
+    },
   })
+
   const good = crypto.createHmac('sha256', 'test_webhook_secret').update(payload).digest('hex')
+  const eventId = `evt_test_${crypto.randomUUID()}`
   const ok = await api('POST', '/api/payments/webhook', {
     auth: false, json: payload, form: null,
   })
@@ -357,21 +368,48 @@ test('webhook: valid signature marks paid; invalid is refused', async () => {
 
   const res = await fetch(base + '/api/payments/webhook', {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-razorpay-signature': good },
+    headers: {
+      'content-type': 'application/json',
+      'x-razorpay-signature': good,
+      'x-razorpay-event-id': eventId,
+    },
     body: payload,
   })
   assert.equal(res.status, 200)
+
+  console.log('Webhook response:', await res.clone().json())
 
   const track = await api('GET', `/api/orders/track?no=${order.body.order_no}&phone=9555555555`, { auth: false })
   assert.equal(track.body.payment_status, 'paid')
 
   const forged = await fetch(base + '/api/payments/webhook', {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-razorpay-signature': 'forged' },
+    headers: {
+      'content-type': 'application/json',
+      'x-razorpay-signature': 'forged',
+      'x-razorpay-event-id': 'evt_test_002',
+    },
     body: payload,
   })
   assert.equal(forged.status, 400)
-})
+
+
+  // Sending the same event again should not process it twice.
+  const duplicate = await fetch(base + '/api/payments/webhook', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-razorpay-signature': good,
+      'x-razorpay-event-id': eventId,
+    },
+    body: payload,
+  })
+
+  assert.equal(duplicate.status, 200)
+  const duplicateBody = await duplicate.json()
+  assert.equal(duplicateBody.duplicate, true)
+
+  })
 
 test('owner lists orders and changes status', async () => {
   const list = await api('GET', '/api/orders?status=placed')

@@ -76,6 +76,13 @@ export default function Footer() {
                 Track order
               </Link>
             </li>
+            <li className="pt-2 border-t border-gray-100">
+              <Link
+                to="/admin/login"
+                className="inline-flex items-center min-h-[44px] md:min-h-0 text-ink hover:text-primary-dark font-semibold"              >
+                Owner Login
+              </Link>
+            </li>
           </ul>
         </div>
       </div>

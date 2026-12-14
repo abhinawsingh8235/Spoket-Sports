@@ -50,3 +50,19 @@ export async function adminLogin({ email, password }) {
 export function adminLogout() {
   clearAdminToken()
 }
+
+
+export async function requestPasswordReset(email) {
+  const { data } = await apiClient.post('/auth/forgot-password', {
+    email,
+  })
+  return data
+}
+
+export async function resetAdminPassword({ token, password }) {
+  const { data } = await apiClient.post('/auth/reset-password', {
+    token,
+    password,
+  })
+  return data
+}

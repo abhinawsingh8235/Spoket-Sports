@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { LogIn } from 'lucide-react'
 import { adminLogin, getAdminToken } from '../../api/adminAuth'
 import Button from '../../components/Button'
@@ -75,6 +75,15 @@ export default function AdminLogin() {
             onChange={(e) => setPassword(e.target.value)}
             className={inputClass}
           />
+        </div>
+
+        <div className="text-right">
+          <Link
+            to="/admin/forgot-password"
+            className="text-sm font-semibold text-primary-dark hover:underline"
+          >
+            Forgot password?
+          </Link>
         </div>
 
         {error && (

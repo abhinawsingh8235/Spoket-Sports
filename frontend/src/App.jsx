@@ -20,6 +20,8 @@ const PaymentInfo = lazy(() => import('./pages/public/PaymentInfo'))
 const Contact = lazy(() => import('./pages/public/Contact'))
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'))
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'))
+const ForgotPassword = lazy(() => import('./pages/admin/ForgotPassword'))
+const ResetPassword = lazy(() => import('./pages/admin/ResetPassword'))
 
 export default function App() {
   return (
@@ -46,6 +48,8 @@ export default function App() {
                 <Route path="/payment" element={<PaymentInfo />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/admin/login" element={<AdminLogin />} />
+                <Route path="/admin/forgot-password" element={<ForgotPassword />} />
+                <Route path="/admin/reset-password" element={<ResetPassword />} />
                 <Route path="/admin" element={<AdminDashboard />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
