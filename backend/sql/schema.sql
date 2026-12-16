@@ -75,14 +75,16 @@ CREATE TABLE IF NOT EXISTS orders (
   delivery_charge INT UNSIGNED NOT NULL,
   total INT UNSIGNED NOT NULL,
   payment_method ENUM('online', 'cod') NOT NULL,
-  payment_status ENUM('pending', 'paid', 'cash_on_delivery') NOT NULL,
+  payment_status ENUM('pending', 'paid', 'cash_on_delivery', 'expired') NOT NULL,
+  expires_at DATETIME NULL,
   status ENUM('placed', 'confirmed', 'shipped', 'delivered') NOT NULL DEFAULT 'placed',
   razorpay_order_id VARCHAR(60) NULL UNIQUE,
   razorpay_payment_id VARCHAR(60) NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_orders_track (order_no, phone),
-  INDEX idx_orders_status (status)
+  INDEX idx_orders_status (status),
+  INDEX idx_orders_expiry (payment_status, expires_at)
 );
 
 CREATE TABLE IF NOT EXISTS order_items (

@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import {
@@ -18,6 +19,7 @@ const PAYMENT_STATUS_LABELS = {
   cash_on_delivery: 'Cash on delivery',
   paid: 'Paid online',
   pending: 'Pending payment',
+  expired: 'Order expired',
 }
 
 function getInitialOrder(orderNo, locationState) {
@@ -32,6 +34,7 @@ function getInitialOrder(orderNo, locationState) {
 
   if (import.meta.env.VITE_USE_MOCK === 'true') {
     const found = readMockOrders().find((o) => o.order_no === orderNo)
+
     if (found) {
       return {
         order_no: found.order_no,
@@ -69,36 +72,59 @@ export default function OrderPlaced() {
 
   const paymentStatus = order?.payment_status || 'cash_on_delivery'
   const isPending = paymentStatus === 'pending'
+  const isExpired = paymentStatus === 'expired'
+  const isPaid = paymentStatus === 'paid'
+  const isCOD = paymentStatus === 'cash_on_delivery'
+
+  const heading = isExpired
+    ? 'Your order has expired'
+    : isPending
+      ? 'Complete your payment'
+      : isPaid
+        ? 'Thank you, your order is confirmed'
+        : 'Thank you, your order is placed'
+
+  const description = isExpired
+    ? 'Your payment was completed after the order payment deadline. Unfortunately, this order could not be confirmed.'
+    : isPending
+      ? 'Your order has been created, but payment is still pending. Complete your payment to confirm your order.'
+      : isPaid
+        ? 'Your payment was successful and your order is confirmed. Keep your order number handy to track delivery progress.'
+        : 'Your order has been placed successfully. Keep your order number handy to track delivery progress.'
 
   async function completeVerification(rzpResponse) {
     const verified = await verifyPayment(orderNo, rzpResponse)
-    const nextStatus = verified.payment_status || 'paid'
+
+    const updated = {
+      ...(order || { order_no: orderNo }),
+      payment_status: verified.payment_status || 'paid',
+      refund_status: verified.refund_status || null,
+      payment_message: verified.message || '',
+    }
+
     clearCart()
-    setOrder((prev) => {
-      const updated = {
-        ...(prev || { order_no: orderNo }),
-        payment_status: nextStatus,
-      }
-      try {
-        sessionStorage.setItem(
-          `spoket_order_${orderNo}`,
-          JSON.stringify(updated)
-        )
-      } catch {
-        // Ignore storage errors
-      }
-      return updated
-    })
+    setOrder(updated)
+
+    try {
+      sessionStorage.setItem(
+        `spoket_order_${orderNo}`,
+        JSON.stringify(updated)
+      )
+    } catch {
+      // Ignore storage errors
+    }
   }
 
   async function handleRetryPayment() {
     if (!order?.razorpay) return
+
     if (import.meta.env.VITE_USE_MOCK === 'true') {
       setShowMockRetry(true)
       return
     }
 
     setRetrying(true)
+
     await launchLiveRazorpay({
       razorpay: order.razorpay,
       orderNo,
@@ -119,6 +145,7 @@ export default function OrderPlaced() {
 
   async function handleMockRetrySuccess() {
     setRetrying(true)
+
     try {
       await completeVerification()
     } finally {
@@ -129,7 +156,7 @@ export default function OrderPlaced() {
 
   return (
     <section className="bg-card rounded-2xl p-6 sm:p-8 border border-gray-100 shadow-xs max-w-xl mx-auto text-center space-y-5">
-      {isPending ? (
+      {isPending || isExpired ? (
         <AlertCircle
           className="w-16 h-16 mx-auto text-amber-500"
           aria-hidden="true"
@@ -143,14 +170,15 @@ export default function OrderPlaced() {
 
       <div className="space-y-1.5">
         <h1 className="text-2xl sm:text-3xl font-semibold text-ink">
-          Thank you, your order is placed
+          {heading}
         </h1>
+
         <p className="text-gray-700">
-          Keep your order number handy to track delivery progress.
+          {description}
         </p>
       </div>
 
-      <div className="rounded-xl bg-bg p-4 sm:p-5 text-left space-y-2.5 text-base">
+      <div className="rounded-xl bg-bg p-4 sm:p-5 text-left space-y-3 text-base">
         <div className="flex justify-between gap-2">
           <span className="text-gray-700">Order number</span>
           <span className="font-semibold text-ink">{orderNo}</span>
@@ -158,7 +186,7 @@ export default function OrderPlaced() {
 
         {order?.total !== undefined && (
           <div className="flex justify-between gap-2">
-            <span className="text-gray-700">Total</span>
+            <span className="text-gray-700">Order amount</span>
             <span className="font-semibold text-ink">
               {formatRupees(order.total)}
             </span>
@@ -169,20 +197,76 @@ export default function OrderPlaced() {
           <span className="text-gray-700">Payment status</span>
           <span
             className={`inline-block rounded-lg px-2.5 py-0.5 text-sm font-semibold ${
-              isPending ? 'bg-accent text-ink' : 'bg-green-50 text-success'
+              isPending
+                ? 'bg-accent text-ink'
+                : isExpired
+                  ? 'bg-amber-100 text-amber-800'
+                  : 'bg-green-50 text-success'
             }`}
           >
             {PAYMENT_STATUS_LABELS[paymentStatus] || paymentStatus}
           </span>
         </div>
+
+        {isExpired && (
+          <>
+            <div className="border-t border-gray-200" />
+
+            <div className="flex justify-between gap-2 items-center">
+              <span className="text-gray-700">Refund status</span>
+              <span className="font-semibold text-success">
+                Refund initiated
+              </span>
+            </div>
+
+            {order?.total !== undefined && (
+              <div className="flex justify-between gap-2">
+                <span className="text-gray-700">Refund amount</span>
+                <span className="font-semibold text-ink">
+                  {formatRupees(order.total)}
+                </span>
+              </div>
+            )}
+          </>
+        )}
       </div>
+
+      {isExpired && (
+        <div
+          role="status"
+          className="rounded-xl bg-green-50 border border-green-200 text-ink text-sm p-4 space-y-2 text-left"
+        >
+          <div className="flex items-center gap-2 font-semibold text-success">
+            <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
+            Refund initiated
+          </div>
+
+          <p>
+            Your payment refund has been initiated successfully. The amount
+            will be returned to your original payment account.
+          </p>
+
+          <p className="font-medium">
+            Please allow 5–7 working days for the amount to reflect in your
+            bank account.
+          </p>
+
+          <p className="text-gray-600">
+            If you do not receive the refund within this period, please contact
+            SPOKET SPORTS support with your order number.
+          </p>
+        </div>
+      )}
 
       {isPending && (
         <div
           role="status"
           className="rounded-xl bg-amber-50 border border-amber-200 text-ink text-sm font-semibold p-4 space-y-3"
         >
-          <p>Payment not completed. You can try again from this page.</p>
+          <p>
+            Payment not completed. You can try again from this page.
+          </p>
+
           {order?.razorpay && (
             <Button
               variant="primary"
@@ -190,7 +274,9 @@ export default function OrderPlaced() {
               onClick={handleRetryPayment}
             >
               <CreditCard className="w-5 h-5" aria-hidden="true" />
-              <span>{retrying ? 'Opening payment...' : 'Try payment again'}</span>
+              <span>
+                {retrying ? 'Opening payment...' : 'Try payment again'}
+              </span>
             </Button>
           )}
         </div>

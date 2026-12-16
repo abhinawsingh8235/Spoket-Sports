@@ -12,6 +12,9 @@ const router = Router()
 
 const ORDER_STATUSES = ['placed', 'confirmed', 'shipped', 'delivered']
 
+// Unpaid online orders hold their stock for this many minutes.
+const ONLINE_HOLD_MINUTES = 20
+
 const createSchema = z.object({
   customer: z.object({
     name: z.string().trim().min(1, 'Full name is required.').max(120),
@@ -93,10 +96,12 @@ router.post('/', async (req, res) => {
 
     const paymentStatus = body.payment_method === 'cod' ? 'cash_on_delivery' : 'pending'
     const c = body.customer
+    // Only unpaid online orders get an expiry time. It is set by the database clock (NOW()).
     const [inserted] = await conn.query(
       `INSERT INTO orders (order_no, customer_name, phone, address, pincode, subtotal,
-         delivery_charge, total, payment_method, payment_status, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'placed')`,
+         delivery_charge, total, payment_method, payment_status, status, expires_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'placed',
+         IF(? = 'online', DATE_ADD(NOW(), INTERVAL ? MINUTE), NULL))`,
       [
         `TMP-${crypto.randomUUID()}`,
         c.name,
@@ -108,6 +113,8 @@ router.post('/', async (req, res) => {
         totals.total,
         body.payment_method,
         paymentStatus,
+        body.payment_method,
+        ONLINE_HOLD_MINUTES,
       ]
     )
     const orderId = inserted.insertId

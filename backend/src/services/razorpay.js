@@ -71,3 +71,14 @@ export async function fetchPayment(paymentId, order) {
   }
   return getClient().payments.fetch(paymentId)
 }
+
+// Refunds a captured payment in full. amount is in whole rupees.
+export async function refundPayment(paymentId, amountRupees) {
+  if (config.razorpay.mock) {
+    return { id: `rfnd_mock_${crypto.randomBytes(8).toString('hex')}` }
+  }
+  return getClient().payments.refund(paymentId, {
+    amount: amountRupees * 100,
+    speed: 'normal',
+  })
+}

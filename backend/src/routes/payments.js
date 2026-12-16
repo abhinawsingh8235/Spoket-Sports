@@ -6,6 +6,7 @@ import {
   verifyPaymentSignature,
   verifyWebhookSignature,
   fetchPayment,
+  refundPayment,
 } from '../services/razorpay.js'
 
 const router = Router()
@@ -17,11 +18,58 @@ const verifySchema = z.object({
   razorpay_signature: z.string().min(1),
 })
 
+// Decides what happens to a captured payment for an online order.
+// - Pending and on time: mark the order paid.
+// - Expired, or paid after the time limit: refund it, once only.
+// db is the pool, or a transaction connection in the webhook. Both have execute().
+async function settleCapturedPayment(db, order, paymentId) {
+  if (order.payment_status === 'paid') return 'already_paid'
+
+  if (order.payment_status === 'pending' && !order.is_late) {
+    await db.execute(
+      `UPDATE orders
+       SET payment_status = 'paid', razorpay_payment_id = ?
+       WHERE id = ? AND payment_status = 'pending'`,
+      [paymentId, order.id]
+    )
+    return 'paid'
+  }
+
+  // Claim the refund first, so the browser and the webhook never refund the same payment twice.
+  const [claim] = await db.execute(
+    'UPDATE orders SET razorpay_payment_id = ? WHERE id = ? AND razorpay_payment_id IS NULL',
+    [paymentId, order.id]
+  )
+  if (claim.affectedRows === 0) return 'already_refunded'
+
+    try {
+      await refundPayment(paymentId, order.total)
+      
+      // Mark the order expired after the refund succeeds.
+      await db.execute(
+        `UPDATE orders
+         SET payment_status = 'expired'
+         WHERE id = ? AND payment_status IN ('pending', 'expired')`,
+        [order.id]
+      )
+    } catch (error) {
+      // Release the claim so a retry can try the refund again.
+      await db.execute(
+        'UPDATE orders SET razorpay_payment_id = NULL WHERE id = ? AND razorpay_payment_id = ?',
+        [order.id, paymentId]
+      )
+      throw error
+    }
+  
+    return 'refunded'
+}
+
 router.post('/verify', async (req, res) => {
   const body = verifySchema.parse(req.body)
 
   const [rows] = await pool.query(
-    `SELECT id, total, razorpay_order_id, payment_status
+    `SELECT id, total, razorpay_order_id, payment_status,
+            (expires_at IS NOT NULL AND expires_at <= NOW()) AS is_late
      FROM orders
      WHERE order_no = ? AND payment_method = 'online'
      LIMIT 1`,
@@ -34,7 +82,7 @@ router.post('/verify', async (req, res) => {
   if (
     !order ||
     order.razorpay_order_id !== body.razorpay_order_id ||
-    order.payment_status !== 'pending'
+    !['pending', 'expired'].includes(order.payment_status)
   ) {
     throw failed
   }
@@ -59,17 +107,28 @@ router.post('/verify', async (req, res) => {
     throw failed
   }
 
-  await pool.query(
-    `UPDATE orders
-     SET payment_status = 'paid', razorpay_payment_id = ?
-     WHERE id = ? AND payment_status = 'pending'`,
-    [body.razorpay_payment_id, order.id]
-  )
+  const result = await settleCapturedPayment(pool, order, body.razorpay_payment_id)
 
-  res.json({ payment_status: 'paid' })
+  if (result === 'paid') {
+    return res.json({
+      payment_status: 'paid',
+      refund_status: null,
+      message: 'Payment successful.',
+    })
+  }
+  
+  if (result === 'refunded' || result === 'already_refunded') {
+    return res.json({
+      payment_status: 'expired',
+      refund_status: 'processed',
+      message: 'Your order has expired. Your payment has been refunded. Please allow 5–7 working days for the amount to reflect in your bank account.',
+    })
+  }
+  
+  throw new HttpError(400, 'Payment could not be verified.')
 })
 
-
+// Razorpay calls this server-to-server. Raw body is kept by app.js.
 router.post('/webhook', async (req, res) => {
   const signature = req.get('x-razorpay-signature')
   const eventId = req.get('x-razorpay-event-id')
@@ -127,7 +186,9 @@ router.post('/webhook', async (req, res) => {
       }
 
       const [orders] = await conn.execute(
-        `SELECT id, total, payment_status FROM orders
+        `SELECT id, total, payment_status,
+                (expires_at IS NOT NULL AND expires_at <= NOW()) AS is_late
+         FROM orders
          WHERE razorpay_order_id = ? AND payment_method = 'online'
          LIMIT 1`,
         [payment.order_id]
@@ -145,12 +206,7 @@ router.post('/webhook', async (req, res) => {
         throw new HttpError(400, 'Payment amount or currency does not match the order.')
       }
 
-      await conn.execute(
-        `UPDATE orders
-         SET payment_status = 'paid', razorpay_payment_id = ?
-         WHERE id = ?`,
-        [payment.id, orders[0].id]
-      )
+      await settleCapturedPayment(conn, orders[0], payment.id)
     }
 
     await conn.commit()
@@ -162,6 +218,5 @@ router.post('/webhook', async (req, res) => {
     conn.release()
   }
 })
-
 
 export default router
