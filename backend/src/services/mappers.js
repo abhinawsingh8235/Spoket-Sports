@@ -36,6 +36,10 @@ export function toOrder(row, items = []) {
     payment_method: row.payment_method,
     payment_status: row.payment_status,
     status: row.status,
+    expires_at: row.expires_at ?? null,
+    refund_id: row.refund_id ?? null,
+    refund_status: row.refund_status,
+    refund_amount: row.refund_amount ?? null,
     created_at: row.created_at,
     items: items.map((i) => ({ name: i.product_name, qty: i.qty, price: i.unit_price })),
   }
