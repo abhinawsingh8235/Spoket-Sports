@@ -82,3 +82,11 @@ export async function refundPayment(paymentId, amountRupees) {
     speed: 'normal',
   })
 }
+
+// Asks Razorpay for the current state of one refund (status: pending, processed or failed).
+export async function fetchRefund(refundId) {
+  if (config.razorpay.mock) {
+    return { id: refundId, status: 'processed' }
+  }
+  return getClient().refunds.fetch(refundId)
+}
