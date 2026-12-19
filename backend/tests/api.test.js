@@ -422,9 +422,18 @@ test('owner lists orders and changes status', async () => {
   const bad = await api('PATCH', `/api/orders/${first.id}`, { json: { status: 'lost' } })
   assert.equal(bad.status, 400)
 
-  const ok = await api('PATCH', `/api/orders/${first.id}`, { json: { status: 'shipped' } })
-  assert.equal(ok.status, 200)
-  assert.equal(ok.body.status, 'shipped')
+  // Statuses move one step at a time.
+  const confirmed = await api('PATCH', `/api/orders/${first.id}`, { json: { status: 'confirmed' } })
+  assert.equal(confirmed.status, 200)
+  assert.equal(confirmed.body.status, 'confirmed')
+
+  const shipped = await api('PATCH', `/api/orders/${first.id}`, { json: { status: 'shipped' } })
+  assert.equal(shipped.status, 200)
+  assert.equal(shipped.body.status, 'shipped')
+
+  // Going back to an earlier status is refused.
+  const back = await api('PATCH', `/api/orders/${first.id}`, { json: { status: 'confirmed' } })
+  assert.equal(back.status, 409)
 })
 
 test('enquiries: anyone can send; owner reads and marks done', async () => {
@@ -453,4 +462,157 @@ test('deleting a product removes it and its photo', async () => {
   assert.equal(del.status, 200)
   assert.equal((await api('GET', `/api/products/${products.hidden}`)).status, 404)
   await assert.rejects(fs.access(path.join('test-uploads', url.slice('/uploads/'.length))))
+})
+
+// ---- Phase 2: order status, cash collection and cancellation rules ----
+
+const CUSTOMER = { name: 'Test Buyer', phone: '9000000001', address: '12 Test Street, Surat', pincode: '395007' }
+
+async function newProduct(stock) {
+  const r = await api('POST', '/api/products', {
+    form: await productForm({ name: 'CANCEL TEST BALL', category: 'Balls', price: '400', discount_price: '', stock }),
+  })
+  return r.body.id
+}
+
+async function stockOf(id) {
+  return (await api('GET', `/api/products/${id}`)).body.stock
+}
+
+async function placeOrder(productId, qty, paymentMethod) {
+  return api('POST', '/api/orders', {
+    auth: false,
+    json: { customer: CUSTOMER, items: [{ product_id: productId, qty }], payment_method: paymentMethod },
+  })
+}
+
+async function ownerOrder(orderNo) {
+  const list = await api('GET', '/api/orders')
+  return list.body.items.find((o) => o.order_no === orderNo)
+}
+
+function setStatus(id, status) {
+  return api('PATCH', `/api/orders/${id}/status`, { json: { status } })
+}
+
+function cancelOrder(id) {
+  return api('POST', `/api/orders/${id}/cancel`)
+}
+
+async function payOnline(placed, paymentId) {
+  const rz = placed.body.razorpay
+  return api('POST', '/api/payments/verify', {
+    auth: false,
+    json: {
+      order_no: placed.body.order_no,
+      razorpay_payment_id: paymentId,
+      razorpay_order_id: rz.razorpay_order_id,
+      razorpay_signature: sign(rz.razorpay_order_id, paymentId),
+    },
+  })
+}
+
+test('cancelling a COD order returns its stock', async () => {
+  const id = await newProduct('10')
+  const placed = await placeOrder(id, 2, 'cod')
+  assert.equal(placed.status, 201)
+  assert.equal(await stockOf(id), 8)
+
+  const order = await ownerOrder(placed.body.order_no)
+  const cancelled = await cancelOrder(order.id)
+  assert.equal(cancelled.status, 200)
+  assert.equal(cancelled.body.status, 'cancelled')
+  assert.equal(await stockOf(id), 10)
+
+  // Cancelling twice is refused, and stock is not returned twice.
+  assert.equal((await cancelOrder(order.id)).status, 409)
+  assert.equal(await stockOf(id), 10)
+})
+
+test('a shipped order cannot be cancelled', async () => {
+  const id = await newProduct('5')
+  const placed = await placeOrder(id, 1, 'cod')
+  const order = await ownerOrder(placed.body.order_no)
+  assert.equal((await setStatus(order.id, 'confirmed')).status, 200)
+  assert.equal((await setStatus(order.id, 'shipped')).status, 200)
+
+  assert.equal((await cancelOrder(order.id)).status, 409)
+  assert.equal(await stockOf(id), 4)
+})
+
+test('cancelling a paid online order refunds it in full', async () => {
+  const id = await newProduct('6')
+  const placed = await placeOrder(id, 1, 'online')
+  assert.equal(placed.status, 201)
+  assert.equal((await payOnline(placed, 'pay_cancel_test_1')).status, 200)
+
+  const order = await ownerOrder(placed.body.order_no)
+  const r = await cancelOrder(order.id)
+  assert.equal(r.status, 200)
+  assert.equal(r.body.status, 'cancelled')
+  assert.equal(r.body.payment_status, 'paid')
+  assert.equal(r.body.refund_status, 'initiated')
+  assert.equal(r.body.refund_amount, order.total)
+  assert.match(r.body.refund_id, /^rfnd_mock_/)
+  assert.equal(await stockOf(id), 6)
+})
+
+test('cancelling an unpaid online order expires it, so stock is not returned twice', async () => {
+  const id = await newProduct('6')
+  const placed = await placeOrder(id, 2, 'online')
+  const order = await ownerOrder(placed.body.order_no)
+
+  const r = await cancelOrder(order.id)
+  assert.equal(r.status, 200)
+  assert.equal(r.body.status, 'cancelled')
+  assert.equal(r.body.payment_status, 'expired')
+  assert.equal(r.body.refund_status, 'none')
+  assert.equal(await stockOf(id), 6)
+})
+
+test('an expired order cannot be cancelled or moved forward', async () => {
+  const id = await newProduct('6')
+  const placed = await placeOrder(id, 1, 'online')
+  await pool.query('UPDATE orders SET expires_at = NOW() - INTERVAL 1 MINUTE WHERE order_no = ?', [
+    placed.body.order_no,
+  ])
+  const { expireUnpaidOrders } = await import('../src/services/expiry.js')
+  assert.ok((await expireUnpaidOrders()) >= 1)
+
+  const order = await ownerOrder(placed.body.order_no)
+  assert.equal(order.payment_status, 'expired')
+  assert.equal((await cancelOrder(order.id)).status, 409)
+  assert.equal((await setStatus(order.id, 'confirmed')).status, 409)
+  assert.equal(await stockOf(id), 6)
+})
+
+test('cash on delivery: collection is recorded, and delivery waits for it', async () => {
+  const id = await newProduct('5')
+
+  // An unpaid online order cannot be confirmed, and its payment cannot be marked by hand.
+  const online = await placeOrder(id, 1, 'online')
+  const onlineOrder = await ownerOrder(online.body.order_no)
+  assert.equal((await setStatus(onlineOrder.id, 'confirmed')).status, 409)
+  assert.equal(
+    (await api('PATCH', `/api/orders/${onlineOrder.id}/payment`, { json: { payment_status: 'paid' } })).status,
+    409
+  )
+
+  const placed = await placeOrder(id, 1, 'cod')
+  const order = await ownerOrder(placed.body.order_no)
+  assert.equal((await setStatus(order.id, 'confirmed')).status, 200)
+  assert.equal((await setStatus(order.id, 'shipped')).status, 200)
+  assert.equal((await setStatus(order.id, 'delivered')).status, 409)
+
+  const collected = await api('PATCH', `/api/orders/${order.id}/payment`, { json: { payment_status: 'paid' } })
+  assert.equal(collected.status, 200)
+  assert.equal(collected.body.payment_status, 'paid')
+  assert.equal(
+    (await api('PATCH', `/api/orders/${order.id}/payment`, { json: { payment_status: 'paid' } })).status,
+    409
+  )
+
+  const delivered = await setStatus(order.id, 'delivered')
+  assert.equal(delivered.status, 200)
+  assert.equal(delivered.body.status, 'delivered')
 })

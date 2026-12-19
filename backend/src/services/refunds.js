@@ -15,6 +15,7 @@ export async function syncPendingRefunds() {
   const [orders] = await pool.query(
     `SELECT id, refund_id FROM orders
      WHERE refund_status IN ('initiated', 'processing') AND refund_id IS NOT NULL
+     ORDER BY updated_at ASC
      LIMIT 100`
   )
 
@@ -29,7 +30,12 @@ export async function syncPendingRefunds() {
       )
       updated += result.affectedRows
     } catch (error) {
-      // One failed lookup must not stop the others. It is retried on the next run.
+      // Razorpay is asking us to slow down. Stop now and continue on the next run.
+      if (error.statusCode === 429) {
+        console.error('[refunds] Razorpay rate limit reached, will continue on the next run')
+        break
+      }
+      // Any other error affects only this refund. The rest still run.
       console.error(`[refunds] could not check ${order.refund_id}:`, error.message)
     }
   }

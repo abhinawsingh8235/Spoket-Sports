@@ -5,12 +5,19 @@ import { pool } from '../db.js'
 import { HttpError } from '../errors.js'
 import { requireAdmin } from '../middleware/auth.js'
 import { activePrice, calculateTotals, isCodAllowed } from '../services/pricing.js'
-import { createRazorpayOrder, publicKeyId } from '../services/razorpay.js'
+import { createRazorpayOrder, publicKeyId, refundPayment } from '../services/razorpay.js'
 import { toOrder } from '../services/mappers.js'
 
 const router = Router()
 
 const ORDER_STATUSES = ['placed', 'confirmed', 'shipped', 'delivered']
+const FILTER_STATUSES = [...ORDER_STATUSES, 'cancelled']
+
+// The only forward step allowed from each status. One step at a time.
+const NEXT_STATUS = { placed: 'confirmed', confirmed: 'shipped', shipped: 'delivered' }
+
+// Orders can be cancelled only before they ship.
+const CANCELLABLE_STATUSES = ['placed', 'confirmed']
 
 // Unpaid online orders hold their stock for this many minutes.
 const ONLINE_HOLD_MINUTES = 20
@@ -166,6 +173,12 @@ async function loadOrdersWithItems(whereSql, params) {
   return orders.map((o) => toOrder(o, items.filter((i) => i.order_id === o.id)))
 }
 
+// Sends one order back to the owner dashboard, in the shape it already reads.
+async function sendOrder(res, id) {
+  const [order] = await loadOrdersWithItems('WHERE id = ?', [id])
+  res.json(order)
+}
+
 // Customer tracks an order with its number and phone (both must match).
 router.get('/track', async (req, res) => {
   const no = typeof req.query.no === 'string' ? req.query.no.trim() : ''
@@ -189,23 +202,156 @@ router.get('/track', async (req, res) => {
 // Owner: list orders, optionally one status.
 router.get('/', requireAdmin, async (req, res) => {
   const status = typeof req.query.status === 'string' ? req.query.status : ''
-  if (status && !ORDER_STATUSES.includes(status)) {
+  if (status && !FILTER_STATUSES.includes(status)) {
     throw new HttpError(400, 'Unknown order status.')
   }
   const items = await loadOrdersWithItems(status ? 'WHERE status = ?' : '', status ? [status] : [])
   res.json({ items })
 })
 
-// Owner: change an order's status.
-router.patch('/:id', requireAdmin, async (req, res) => {
-  const status = req.body?.status
-  if (!ORDER_STATUSES.includes(status)) {
+// Owner: move an order one step forward. Used by PATCH /:id and PATCH /:id/status.
+async function changeStatus(req, res) {
+  const id = Number(req.params.id)
+  const next = req.body?.status
+
+  if (next === 'cancelled') {
+    throw new HttpError(400, 'Use the Cancel Order action to cancel an order.')
+  }
+  if (!Object.values(NEXT_STATUS).includes(next)) {
     throw new HttpError(400, 'Choose a valid order status.')
   }
-  const [result] = await pool.query('UPDATE orders SET status = ? WHERE id = ?', [status, Number(req.params.id)])
-  if (result.affectedRows === 0) throw new HttpError(404, 'Order not found')
-  const [order] = await loadOrdersWithItems('WHERE id = ?', [Number(req.params.id)])
-  res.json(order)
+
+  const [rows] = await pool.query('SELECT id, status, payment_status FROM orders WHERE id = ?', [id])
+  if (rows.length === 0) throw new HttpError(404, 'Order not found')
+  const order = rows[0]
+
+  if (order.status === 'cancelled') throw new HttpError(409, 'A cancelled order cannot be changed.')
+  if (order.payment_status === 'expired') throw new HttpError(409, 'An expired order cannot be changed.')
+  if (order.payment_status === 'pending') {
+    throw new HttpError(409, 'Waiting for online payment. This order cannot move forward yet.')
+  }
+  if (NEXT_STATUS[order.status] !== next) {
+    throw new HttpError(
+      409,
+      NEXT_STATUS[order.status]
+        ? `This order can only move to ${NEXT_STATUS[order.status]} next.`
+        : 'This order is already delivered.'
+    )
+  }
+  if (next === 'delivered' && order.payment_status === 'cash_on_delivery') {
+    throw new HttpError(409, 'Mark the cash as collected before marking the order delivered.')
+  }
+
+  // The status check in the WHERE clause protects against two updates at the same time.
+  const [result] = await pool.query('UPDATE orders SET status = ? WHERE id = ? AND status = ?', [
+    next,
+    id,
+    order.status,
+  ])
+  if (result.affectedRows === 0) {
+    throw new HttpError(409, 'The order was just changed. Please refresh and try again.')
+  }
+  await sendOrder(res, id)
+}
+
+router.patch('/:id/status', requireAdmin, changeStatus)
+// Kept so the current dashboard keeps working. Same rules as /:id/status.
+router.patch('/:id', requireAdmin, changeStatus)
+
+// Owner: mark cash on delivery as collected. Online payments are never changed by hand.
+router.patch('/:id/payment', requireAdmin, async (req, res) => {
+  const id = Number(req.params.id)
+  if (req.body?.payment_status !== 'paid') {
+    throw new HttpError(400, 'Only "paid" can be set here.')
+  }
+
+  const [rows] = await pool.query('SELECT payment_method, payment_status, status FROM orders WHERE id = ?', [id])
+  if (rows.length === 0) throw new HttpError(404, 'Order not found')
+  const order = rows[0]
+
+  if (order.status === 'cancelled') throw new HttpError(409, 'A cancelled order cannot be changed.')
+  if (order.payment_method !== 'cod') {
+    throw new HttpError(409, 'Online payments are updated automatically.')
+  }
+  if (order.payment_status !== 'cash_on_delivery') {
+    throw new HttpError(409, 'This cash payment is already marked as collected.')
+  }
+
+  const [result] = await pool.query(
+    `UPDATE orders SET payment_status = 'paid'
+     WHERE id = ? AND payment_status = 'cash_on_delivery'`,
+    [id]
+  )
+  if (result.affectedRows === 0) {
+    throw new HttpError(409, 'The order was just changed. Please refresh and try again.')
+  }
+  await sendOrder(res, id)
 })
+
+// Owner: cancel an order before it ships.
+// Stock is returned. A paid online order is refunded in full.
+router.post('/:id/cancel', requireAdmin, async (req, res) => {
+  const id = Number(req.params.id)
+  const conn = await pool.getConnection()
+  try {
+    await conn.beginTransaction()
+
+    const [rows] = await conn.query('SELECT * FROM orders WHERE id = ? FOR UPDATE', [id])
+    if (rows.length === 0) throw new HttpError(404, 'Order not found')
+    const order = rows[0]
+
+    if (!CANCELLABLE_STATUSES.includes(order.status)) {
+      throw new HttpError(409, `This order is ${order.status} and cannot be cancelled.`)
+    }
+    if (order.payment_status === 'expired') {
+      throw new HttpError(409, 'This order has expired, so there is nothing to cancel.')
+    }
+    if (order.payment_method === 'cod' && order.payment_status === 'paid') {
+      throw new HttpError(
+        409,
+        'Cash was already collected for this order. Refunding cash is not supported yet, so it must be handled manually.'
+      )
+    }
+
+    // Return the stock for every line.
+    const [items] = await conn.query(
+      'SELECT product_id, qty FROM order_items WHERE order_id = ? AND product_id IS NOT NULL',
+      [id]
+    )
+    for (const item of items) {
+      await conn.query('UPDATE products SET stock = stock + ? WHERE id = ?', [item.qty, item.product_id])
+    }
+
+    if (order.payment_status === 'paid') {
+      // Claim the refund first, so it can't be sent twice.
+      const [claim] = await conn.query(
+        `UPDATE orders SET refund_status = 'initiated', refund_amount = ?
+         WHERE id = ? AND refund_status = 'none'`,
+        [order.total, id]
+      )
+      if (claim.affectedRows === 0) {
+        throw new HttpError(409, 'A refund for this order is already in progress.')
+      }
+      // If this fails, the whole cancellation is rolled back, including the stock.
+      const refund = await refundPayment(order.razorpay_payment_id, order.total)
+      await conn.query('UPDATE orders SET refund_id = ? WHERE id = ?', [refund.id, id])
+    } else if (order.payment_method === 'online') {
+      // Unpaid online order: expire it now, so the expiry job does not return its stock a second time.
+      await conn.query(`UPDATE orders SET payment_status = 'expired' WHERE id = ?`, [id])
+    }
+
+    await conn.query(`UPDATE orders SET status = 'cancelled' WHERE id = ?`, [id])
+
+    await conn.commit()
+    await sendOrder(res, id)
+  } catch (err) {
+    await conn.rollback()
+    throw err
+  } finally {
+    conn.release()
+  }
+})
+
+// Customer tracking route is unchanged here; Phase 4 updates it.
 
 export default router
