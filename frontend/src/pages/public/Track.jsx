@@ -6,6 +6,83 @@ import { formatRupees } from '../../components/Price'
 import StatusSteps from '../../components/StatusSteps'
 import Button from '../../components/Button'
 
+const ORDER_LABEL = {
+  placed: 'Placed',
+  confirmed: 'Confirmed',
+  shipped: 'Shipped',
+  delivered: 'Delivered',
+  cancelled: 'Cancelled',
+}
+
+// Which view the progress area shows: normal steps, cancelled, or expired.
+function stageOf(order) {
+  if (order.status === 'cancelled') return 'cancelled'
+  if (order.payment_status === 'expired') return 'expired'
+  return 'progress'
+}
+
+// The order line. An expired order says "Expired", never "Placed".
+function orderLabel(order) {
+  if (stageOf(order) === 'expired') return 'Expired'
+  return ORDER_LABEL[order.status] || order.status
+}
+
+function paymentLabel(order) {
+  if (order.payment_status === 'paid') {
+    return order.payment_method === 'cod' ? 'Cash collected' : 'Paid online'
+  }
+  if (order.payment_status === 'cash_on_delivery') return 'Cash on delivery'
+  if (order.payment_status === 'pending') return 'Payment pending'
+  if (order.payment_status === 'expired') return 'Payment not received'
+  return order.payment_status
+}
+
+const REFUND_LABEL = {
+  initiated: 'Refund Initiated',
+  processing: 'Refund Processing',
+  processed: 'Refund Processed',
+  failed: 'Refund Failed',
+}
+
+const REFUND_BADGE = {
+  initiated: 'bg-purple-100 text-purple-800',
+  processing: 'bg-purple-100 text-purple-800',
+  processed: 'bg-green-100 text-green-800',
+  failed: 'bg-red-100 text-red-800',
+}
+
+// Customer-facing refund message, with the amount and the bank timing.
+function refundMessage(order) {
+  const amount = formatRupees(order.refund_amount ?? order.total)
+  switch (order.refund_status) {
+    case 'initiated':
+      return `We have started your refund of ${amount}. It usually reaches your bank in 5–7 working days.`
+    case 'processing':
+      return `Your refund of ${amount} is being processed. It usually takes 5–7 working days to reach your bank.`
+    case 'processed':
+      return `Your refund of ${amount} has been sent to your original payment method. Bank credit usually takes 5–7 working days.`
+    case 'failed':
+      return 'The automatic refund could not be completed. Our team will contact you.'
+    default:
+      return null
+  }
+}
+
+function StatusRow({ label, value, badgeClass }) {
+  return (
+    <div className="rounded-xl border border-gray-100 bg-white p-3">
+      <p className="text-xs font-semibold uppercase tracking-wide text-gray-600">{label}</p>
+      {badgeClass ? (
+        <span className={`mt-1 inline-block rounded-md px-2 py-0.5 text-sm font-semibold ${badgeClass}`}>
+          {value}
+        </span>
+      ) : (
+        <p className="mt-1 font-semibold text-ink">{value}</p>
+      )}
+    </div>
+  )
+}
+
 export default function Track() {
   const location = useLocation()
   const [orderNo, setOrderNo] = useState(location.state?.orderNo || '')
@@ -39,6 +116,8 @@ export default function Track() {
       setLoading(false)
     }
   }
+
+  const hasRefund = result?.refund_status && result.refund_status !== 'none'
 
   return (
     <div className="space-y-6 max-w-2xl">
@@ -116,23 +195,30 @@ export default function Track() {
 
       {result && (
         <section className="bg-card rounded-2xl p-5 sm:p-6 border border-gray-100 shadow-xs space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
-            <div>
-              <p className="text-sm text-gray-600">Order number</p>
-              <h2 className="text-xl font-semibold text-ink">
-                {result.order_no}
-              </h2>
-            </div>
-            <span className="inline-block rounded-lg bg-accent text-ink text-sm font-semibold px-3 py-1">
-              {result.payment_status === 'paid'
-                ? 'Paid online'
-                : result.payment_status === 'cash_on_delivery'
-                  ? 'Cash on delivery'
-                  : 'Pending payment'}
-            </span>
+          <div className="border-b border-gray-100 pb-3">
+            <p className="text-sm text-gray-600">Order number</p>
+            <h2 className="text-xl font-semibold text-ink">{result.order_no}</h2>
           </div>
 
-          <StatusSteps currentStatus={result.status} />
+          <div className={`grid gap-3 ${hasRefund ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
+            <StatusRow label="Order" value={orderLabel(result)} />
+            <StatusRow label="Payment" value={paymentLabel(result)} />
+            {hasRefund && (
+              <StatusRow
+                label="Refund"
+                value={REFUND_LABEL[result.refund_status]}
+                badgeClass={REFUND_BADGE[result.refund_status]}
+              />
+            )}
+          </div>
+
+          {hasRefund && (
+            <p className="rounded-xl bg-purple-50 px-4 py-3 text-sm text-ink">
+              {refundMessage(result)}
+            </p>
+          )}
+
+          <StatusSteps currentStatus={result.status} stage={stageOf(result)} />
 
           <div className="border-t border-gray-100 pt-4 space-y-2">
             <h3 className="font-semibold text-base text-ink">Items</h3>

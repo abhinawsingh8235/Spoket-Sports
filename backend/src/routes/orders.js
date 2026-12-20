@@ -180,6 +180,7 @@ async function sendOrder(res, id) {
 }
 
 // Customer tracks an order with its number and phone (both must match).
+// Returns the order, payment and refund details, so the page can show each one separately.
 router.get('/track', async (req, res) => {
   const no = typeof req.query.no === 'string' ? req.query.no.trim() : ''
   const phone = typeof req.query.phone === 'string' ? req.query.phone.trim() : ''
@@ -193,7 +194,10 @@ router.get('/track', async (req, res) => {
   res.json({
     order_no: order.order_no,
     status: order.status,
+    payment_method: order.payment_method,
     payment_status: order.payment_status,
+    refund_status: order.refund_status,
+    refund_amount: order.refund_amount ?? null,
     total: order.total,
     items: items.map((i) => ({ name: i.product_name, qty: i.qty, price: i.unit_price })),
   })
@@ -351,7 +355,5 @@ router.post('/:id/cancel', requireAdmin, async (req, res) => {
     conn.release()
   }
 })
-
-// Customer tracking route is unchanged here; Phase 4 updates it.
 
 export default router

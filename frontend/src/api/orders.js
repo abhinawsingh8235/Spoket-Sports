@@ -65,6 +65,8 @@ export async function createOrder({ customer, items, payment_method }) {
       payment_method,
       payment_status,
       status: 'placed',
+      refund_status: 'none',
+      refund_amount: null,
       created_at: new Date().toISOString(),
       items: resolvedItems,
     }
@@ -150,6 +152,18 @@ export async function trackOrder({ no, phone }) {
 }
 
 // Admin
+
+function mockUpdate(id, change) {
+  const list = readMockOrders()
+  const index = list.findIndex((o) => String(o.id) === String(id))
+  if (index < 0) throw new Error('Order not found')
+  const updated = change(list[index])
+  const next = [...list]
+  next[index] = updated
+  writeMockOrders(next)
+  return updated
+}
+
 export async function getAdminOrders({ status = '' } = {}) {
   if (useMock()) {
     let items = readMockOrders()
@@ -163,18 +177,42 @@ export async function getAdminOrders({ status = '' } = {}) {
   return data
 }
 
+// Moves an order one step forward: confirmed, shipped or delivered.
 export async function updateOrderStatus(id, status) {
   if (useMock()) {
-    const list = readMockOrders()
-    const index = list.findIndex((o) => String(o.id) === String(id))
-    if (index < 0) throw new Error('Order not found')
-    const updated = { ...list[index], status }
-    const next = [...list]
-    next[index] = updated
-    writeMockOrders(next)
-    return updated
+    return mockUpdate(id, (o) => ({ ...o, status }))
   }
 
-  const { data } = await apiClient.patch(`/orders/${id}`, { status })
+  const { data } = await apiClient.patch(`/orders/${id}/status`, { status })
+  return data
+}
+
+// The owner marks cash on delivery as collected.
+export async function markCashCollected(id) {
+  if (useMock()) {
+    return mockUpdate(id, (o) => ({ ...o, payment_status: 'paid' }))
+  }
+
+  const { data } = await apiClient.patch(`/orders/${id}/payment`, {
+    payment_status: 'paid',
+  })
+  return data
+}
+
+// Cancels an order. A paid online order is refunded in full by the backend.
+export async function cancelOrder(id) {
+  if (useMock()) {
+    return mockUpdate(id, (o) => {
+      if (o.payment_status === 'paid') {
+        return { ...o, status: 'cancelled', refund_status: 'processed', refund_amount: o.total }
+      }
+      if (o.payment_status === 'pending') {
+        return { ...o, status: 'cancelled', payment_status: 'expired' }
+      }
+      return { ...o, status: 'cancelled' }
+    })
+  }
+
+  const { data } = await apiClient.post(`/orders/${id}/cancel`)
   return data
 }
