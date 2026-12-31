@@ -7,14 +7,14 @@ export default function Button({
   ...props
 }) {
   const base =
-    'inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-none font-semibold text-sm tracking-[0.12em] uppercase transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
+    'inline-flex items-center justify-center gap-2 min-h-[42px] px-5 py-2 rounded-full font-medium text-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
 
   const variants = {
     primary: 'bg-ink hover:bg-black text-white',
-    enquire: 'bg-success hover:bg-[#14532d] text-white',
-    accent: 'bg-accent hover:bg-[#b59049] text-white',
-    outline: 'bg-white border border-ink text-ink hover:bg-ink hover:text-white',
-    danger: 'bg-danger hover:bg-[#991b1b] text-white',
+    enquire: 'bg-success hover:bg-[#167e43] text-white',
+    accent: 'bg-accent hover:bg-[#e04300] text-white',
+    outline: 'bg-white border border-border text-ink hover:border-ink',
+    danger: 'bg-danger hover:bg-[#931c22] text-white',
   }
 
   return (

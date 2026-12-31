@@ -17,23 +17,23 @@ export default function Gallery() {
 
   return (
     <div className="space-y-8">
-      <div className="text-center space-y-2">
-        <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-[0.14em] uppercase text-ink">
+      <div className="space-y-1">
+        <h1 className="font-serif text-3xl sm:text-4xl font-normal tracking-[-0.02em] text-ink">
           Gallery
         </h1>
-        <p className="text-xs sm:text-sm text-muted tracking-[0.16em] uppercase">
-          Paddle technology, court action &amp; product showcase — tap any photo to view full screen
+        <p className="text-sm text-muted">
+          Paddle technology, court action &amp; product showcase — tap any photo to expand.
         </p>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
         {MOCK_GALLERY.map((photo) => (
           <button
             key={photo.id}
             type="button"
             onClick={() => setSelected(photo)}
             aria-label={`Open ${photo.title} full screen`}
-            className="group bg-card overflow-hidden border border-border hover:border-ink/40 transition-all text-left cursor-pointer focus-visible:outline-offset-2"
+            className="group bg-white rounded-[14px] overflow-hidden border border-border hover:border-ink/40 transition-all text-left cursor-pointer focus-visible:outline-offset-2"
           >
             <div className="aspect-square w-full bg-surface overflow-hidden">
               <ImageWithFallback

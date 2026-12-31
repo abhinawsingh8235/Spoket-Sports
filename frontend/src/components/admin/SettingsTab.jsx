@@ -4,7 +4,7 @@ import Button from '../Button'
 import Skeleton from '../Skeleton'
 
 const inputClass =
-  'w-full min-h-[44px] rounded-xl border-2 border-gray-300 bg-white px-3 py-2 text-base focus:border-primary focus:outline-none'
+  'w-full min-h-[42px] rounded-lg border border-border bg-white px-3.5 py-2 text-sm text-ink focus:border-ink focus:outline-none transition-colors'
 
 function Field({ id, label, children, error }) {
   return (
@@ -90,7 +90,7 @@ export default function SettingsTab() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="bg-card rounded-2xl p-5 border border-gray-100 shadow-xs space-y-4 max-w-2xl">
+    <form onSubmit={handleSubmit} noValidate className="bg-white rounded-[14px] p-6 sm:p-8 border border-border space-y-5 max-w-2xl mx-auto">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="s-shop" label="Shop name" error={errors.shop_name}>
           <input id="s-shop" value={form.shop_name} onChange={(e) => setField('shop_name', e.target.value)} className={inputClass} />

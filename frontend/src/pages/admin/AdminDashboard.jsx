@@ -34,41 +34,52 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold text-ink">Owner dashboard</h1>
+    <div className="max-w-[1120px] mx-auto space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
+        <div>
+          <h1 className="font-serif text-3xl font-normal tracking-[-0.02em] text-ink">
+            Owner Dashboard
+          </h1>
+          <p className="text-sm text-muted mt-0.5">
+            Manage products, orders, customer enquiries, and store settings.
+          </p>
+        </div>
+
         <Button variant="outline" onClick={handleLogout}>
-          <LogOut className="w-5 h-5" aria-hidden="true" />
-          Log out
+          <LogOut className="w-4 h-4" aria-hidden="true" />
+          <span>Log out</span>
         </Button>
       </div>
 
-      <div
-        role="tablist"
-        aria-label="Admin sections"
-        className="flex gap-2 overflow-x-auto pb-1"
-      >
-        {TABS.map((tab) => {
-          const selected = tab.key === active
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              role="tab"
-              id={`admin-tab-${tab.key}`}
-              aria-selected={selected}
-              aria-controls={`admin-panel-${tab.key}`}
-              onClick={() => setActive(tab.key)}
-              className={`min-h-[44px] shrink-0 px-4 rounded-xl font-semibold border-2 cursor-pointer ${
-                selected
-                  ? 'bg-primary border-primary text-white'
-                  : 'bg-white border-gray-300 text-ink hover:border-primary'
-              }`}
-            >
-              {tab.label}
-            </button>
-          )
-        })}
+      {/* Hallmark-style Segmented Pill Tabs */}
+      <div className="flex justify-center overflow-x-auto pb-1">
+        <div
+          role="tablist"
+          aria-label="Admin sections"
+          className="inline-flex items-center gap-1 bg-surface p-1 rounded-full border border-border"
+        >
+          {TABS.map((tab) => {
+            const selected = tab.key === active
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                id={`admin-tab-${tab.key}`}
+                aria-selected={selected}
+                aria-controls={`admin-panel-${tab.key}`}
+                onClick={() => setActive(tab.key)}
+                className={`h-9 shrink-0 px-5 rounded-full text-sm font-medium transition-all cursor-pointer ${
+                  selected
+                    ? 'bg-white text-ink shadow-xs'
+                    : 'text-muted hover:text-ink'
+                }`}
+              >
+                {tab.label}
+              </button>
+            )
+          })}
+        </div>
       </div>
 
       <div

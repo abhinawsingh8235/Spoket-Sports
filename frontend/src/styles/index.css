@@ -1,19 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #111111;
+  --color-primary: #0F0F0E;
   --color-primary-dark: #000000;
-  --color-accent: #C5A059;
-  --color-ink: #111111;
-  --color-muted: #666666;
-  --color-bg: #FAF9F6;
-  --color-surface: #F3F1EC;
+  --color-accent: #FC4C02;
+  --color-ink: #0F0F0E;
+  --color-muted: #6B6B66;
+  --color-bg: #FAFAF9;
+  --color-surface: #F2F2F0;
+  --color-sand: #EAE7E0;
   --color-card: #FFFFFF;
-  --color-border: #E6E3DC;
-  --color-success: #166534;
-  --color-danger: #B91C1C;
+  --color-border: #E4E4E0;
+  --color-success: #1F9D55;
+  --color-danger: #B4232A;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-serif: "Newsreader", Georgia, serif;
 }
 
 @layer base {
@@ -23,7 +24,7 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 16px;
-    line-height: 1.5;
+    line-height: 1.55;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
   }
@@ -36,4 +37,23 @@
     outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
+}
+
+@keyframes hallRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: hallRise 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-rise-delay {
+  animation: hallRise 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
 }

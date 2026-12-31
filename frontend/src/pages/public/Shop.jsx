@@ -78,16 +78,16 @@ export default function Shop() {
 
   return (
     <div className="space-y-8">
-      <div className="text-center space-y-2">
-        <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-[0.14em] uppercase text-ink">
+      <div className="space-y-1">
+        <h1 className="font-serif text-3xl sm:text-4xl font-normal tracking-[-0.02em] text-ink">
           Shop Collection
         </h1>
-        <p className="text-xs sm:text-sm text-muted tracking-[0.16em] uppercase">
+        <p className="text-sm text-muted">
           Pickleball paddles, balls &amp; court essentials
         </p>
       </div>
 
-      <div className="bg-card p-4 sm:p-5 border border-border space-y-4">
+      <div className="bg-white rounded-[14px] p-4 sm:p-5 border border-border space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="flex-1">
             <label
@@ -145,10 +145,10 @@ export default function Shop() {
                 key={cat}
                 type="button"
                 onClick={() => setCategory(cat)}
-                className={`min-h-[40px] px-5 text-xs font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer border ${
+                className={`h-9 px-4 rounded-full text-xs font-medium transition-colors cursor-pointer border ${
                   active
                     ? 'bg-ink text-white border-ink'
-                    : 'bg-bg text-ink border-border hover:border-ink'
+                    : 'bg-surface text-muted border-transparent hover:text-ink'
                 }`}
               >
                 {cat}
@@ -160,24 +160,24 @@ export default function Shop() {
 
       {/* Product Grid */}
       {loading ? (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
           {[1, 2, 3, 4].map((n) => (
-            <Skeleton key={n} className="aspect-[4/5] w-full" />
+            <Skeleton key={n} className="aspect-[4/5] w-full rounded-[14px]" />
           ))}
         </div>
       ) : error ? (
-        <div className="bg-card p-6 text-danger font-semibold border border-border">
+        <div className="bg-white rounded-[14px] p-6 text-danger font-medium border border-border">
           {error}
         </div>
       ) : filteredProducts.length === 0 ? (
-        <div className="bg-card p-10 text-center border border-border space-y-2">
-          <p className="text-lg font-semibold text-ink">No products found</p>
+        <div className="bg-white rounded-[14px] p-10 text-center border border-border space-y-2">
+          <p className="text-lg font-medium text-ink">No products found</p>
           <p className="text-sm text-muted">
             Try clearing your search or choosing another category.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
           {filteredProducts.map((product, index) => (
             <ProductCard
               key={product.id}

@@ -5,6 +5,10 @@ import zardImg from '../assets/products/zard.jpg'
 import takaImg from '../assets/products/taka.jpg'
 import techGen4Img from '../assets/products/tech-gen4.jpg'
 import materialBreakdownImg from '../assets/products/material-breakdown.jpg'
+import mizuSpecsImg from '../assets/gallery/mizu-specs.jpg'
+import raijinSwingImg from '../assets/gallery/raijin-swing.jpg'
+import takaDetailsImg from '../assets/gallery/taka-details.jpg'
+import materialFibreglassImg from '../assets/gallery/material-fibreglass.jpg'
 
 export const MOCK_PRODUCTS = [
   {
@@ -32,7 +36,9 @@ export const MOCK_PRODUCTS = [
     },
     images: [
       { url: mizuImg, width: 1024, height: 1024 },
-      { url: materialBreakdownImg, width: 1024, height: 1024 },
+      { url: mizuSpecsImg, width: 1024, height: 1024 },
+      { url: materialFibreglassImg, width: 1024, height: 1024 },
+      { url: techGen4Img, width: 1024, height: 1024 },
     ],
     is_active: true,
     created_at: '2026-12-01T10:00:00Z',
@@ -62,7 +68,10 @@ export const MOCK_PRODUCTS = [
     },
     images: [
       { url: mizuProImg, width: 1024, height: 1024 },
+      { url: mizuImg, width: 1024, height: 1024 },
+      { url: mizuSpecsImg, width: 1024, height: 1024 },
       { url: techGen4Img, width: 1024, height: 1024 },
+      { url: materialBreakdownImg, width: 1024, height: 1024 },
     ],
     is_active: true,
     created_at: '2026-12-01T11:00:00Z',
@@ -92,7 +101,9 @@ export const MOCK_PRODUCTS = [
     },
     images: [
       { url: raijinImg, width: 1024, height: 1024 },
+      { url: raijinSwingImg, width: 1024, height: 1024 },
       { url: materialBreakdownImg, width: 1024, height: 1024 },
+      { url: techGen4Img, width: 1024, height: 1024 },
     ],
     is_active: true,
     created_at: '2026-12-01T12:00:00Z',
@@ -124,6 +135,7 @@ export const MOCK_PRODUCTS = [
       { url: zardImg, width: 1024, height: 1024 },
       { url: techGen4Img, width: 1024, height: 1024 },
       { url: materialBreakdownImg, width: 1024, height: 1024 },
+      { url: takaDetailsImg, width: 1024, height: 1024 },
     ],
     is_active: true,
     created_at: '2026-12-15T10:00:00Z',
@@ -153,7 +165,9 @@ export const MOCK_PRODUCTS = [
     },
     images: [
       { url: takaImg, width: 1024, height: 1024 },
-      { url: materialBreakdownImg, width: 1024, height: 1024 },
+      { url: takaDetailsImg, width: 1024, height: 1024 },
+      { url: materialFibreglassImg, width: 1024, height: 1024 },
+      { url: techGen4Img, width: 1024, height: 1024 },
     ],
     is_active: true,
     created_at: '2026-12-20T10:00:00Z',

@@ -7,7 +7,7 @@ import {
   updateAdminProduct,
   deleteAdminProduct,
 } from '../../api/products'
-import { validateImageFile } from '../../utils/image'
+import { validateImageFile, optimizeImageForUpload } from '../../utils/image'
 import Button from '../Button'
 import ImageWithFallback from '../ImageWithFallback'
 import Price from '../Price'
@@ -99,10 +99,12 @@ function ProductForm({ initial, onSaved, onCancel }) {
         }
       : emptyForm()
   )
-  const [imageFile, setImageFile] = useState(null)
-  const [previewUrl, setPreviewUrl] = useState(
-  getImageUrl(initial?.images?.[0]?.url)
-)
+  const [imageFiles, setImageFiles] = useState([])
+  const [previewUrls, setPreviewUrls] = useState(() =>
+    (initial?.images || [])
+      .map((img) => getImageUrl(img?.url))
+      .filter(Boolean)
+  )
   const [errors, setErrors] = useState({})
   const [saveError, setSaveError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -114,23 +116,30 @@ function ProductForm({ initial, onSaved, onCancel }) {
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: '' }))
   }
 
-  function handleFile(e) {
-    const file = e.target.files?.[0]
-    if (!file) return
-    const problem = validateImageFile(file)
-    if (problem) {
-      setErrors((prev) => ({ ...prev, image: problem }))
-      return
+  async function handleFiles(e) {
+    const selected = Array.from(e.target.files || []).slice(0, 5)
+    if (selected.length === 0) return
+    for (const file of selected) {
+      const problem = validateImageFile(file)
+      if (problem) {
+        setErrors((prev) => ({ ...prev, image: problem }))
+        return
+      }
     }
     setErrors((prev) => ({ ...prev, image: '' }))
-    setImageFile(file)
-    setPreviewUrl(URL.createObjectURL(file))
+    const optimized = await Promise.all(selected.map((f) => optimizeImageForUpload(f)))
+    setImageFiles(optimized)
+    setPreviewUrls(optimized.map((file) => URL.createObjectURL(file)))
   }
 
   async function handleSubmit(e) {
     e.preventDefault()
     setSaveError('')
-    const nextErrors = validateProductForm(form, isNew, Boolean(imageFile || previewUrl))
+    const nextErrors = validateProductForm(
+      form,
+      isNew,
+      imageFiles.length > 0 || previewUrls.length > 0
+    )
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) return
 
@@ -149,9 +158,9 @@ function ProductForm({ initial, onSaved, onCancel }) {
     setSaving(true)
     try {
       if (isNew) {
-        await createAdminProduct(values, imageFile)
+        await createAdminProduct(values, imageFiles)
       } else {
-        await updateAdminProduct(initial.id, values, imageFile)
+        await updateAdminProduct(initial.id, values, imageFiles)
       }
       onSaved()
     } catch (err) {
@@ -208,13 +217,30 @@ function ProductForm({ initial, onSaved, onCancel }) {
 
       <div>
         <label htmlFor="p-image" className="block font-semibold mb-1">
-          Product photo (JPG, PNG, or WebP, up to 5 MB)
+          Product photos (up to 5 images — JPG, PNG, or WebP; large photos are auto-optimized in HD)
         </label>
-        <input id="p-image" type="file" accept="image/jpeg,image/png,image/webp" onChange={handleFile} className="block w-full min-h-[44px] text-base" />
+        <input
+          id="p-image"
+          type="file"
+          multiple
+          accept="image/jpeg,image/png,image/webp"
+          onChange={handleFiles}
+          className="block w-full min-h-[44px] text-base"
+        />
         {errors.image && <p className="mt-1 text-sm text-danger">{errors.image}</p>}
-        {previewUrl && (
-          <div className="mt-3 w-32">
-            <ImageWithFallback src={previewUrl} alt="Photo preview" width={400} height={400} className="w-full h-auto rounded-xl border border-gray-200" />
+        {previewUrls.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-3">
+            {previewUrls.map((url, idx) => (
+              <div key={idx} className="w-24">
+                <ImageWithFallback
+                  src={url}
+                  alt={`Photo preview ${idx + 1}`}
+                  width={400}
+                  height={400}
+                  className="w-full h-24 object-cover rounded-xl border border-gray-200"
+                />
+              </div>
+            ))}
           </div>
         )}
       </div>

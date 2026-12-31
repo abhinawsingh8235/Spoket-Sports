@@ -6,7 +6,7 @@ import { useCart } from '../context/CartContext'
 import ImageWithFallback from './ImageWithFallback'
 import { formatRupees } from './Price'
 
-export default function ProductCard({ product, eager = false, onAddToCart, badge }) {
+export default function ProductCard({ product, eager = false, onAddToCart }) {
   const { addItem } = useCart()
   const [added, setAdded] = useState(false)
   const firstImage = product.images && product.images[0]
@@ -37,7 +37,7 @@ export default function ProductCard({ product, eager = false, onAddToCart, badge
   }
 
   return (
-    <article className="group flex flex-col bg-card border border-border/70 transition-all duration-300 hover:shadow-lg hover:border-ink/25">
+    <article className="group flex flex-col rounded-[14px] bg-white border border-border overflow-hidden transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(15,15,14,0.08)]">
       <div className="relative aspect-[4/5] w-full bg-surface overflow-hidden">
         <Link
           to={`/product/${product.id}`}
@@ -51,31 +51,29 @@ export default function ProductCard({ product, eager = false, onAddToCart, badge
             width={firstImage?.width || 400}
             height={firstImage?.height || 500}
             loading={eager ? 'eager' : 'lazy'}
-            className="w-full h-full object-cover object-center group-hover:scale-[1.04] transition-transform duration-500"
+            className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500"
           />
         </Link>
 
-        {/* Top-left Dheu-style tag */}
-        {(badge || percentOff > 0) && (
-          <span className="absolute top-3 left-3 bg-ink text-white text-[10px] font-semibold tracking-[0.14em] uppercase px-2.5 py-1 pointer-events-none">
-            {badge || `${percentOff}% OFF`}
+        {percentOff > 0 && (
+          <span className="absolute top-3 left-3 rounded-full bg-white/95 border border-border text-ink text-[11px] font-medium px-2.5 py-0.5 pointer-events-none">
+            -{percentOff}%
           </span>
         )}
 
-        {/* Bottom-left Dheu-style floating pill Add-to-Cart button */}
         <button
           type="button"
           disabled={outOfStock}
           onClick={handleAdd}
           aria-label={outOfStock ? 'Out of stock' : `Add ${product.name} to cart`}
-          className={`absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold tracking-wide shadow-md transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
+          className={`absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium shadow-sm transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
             added
               ? 'bg-success text-white'
-              : 'bg-white/95 hover:bg-ink text-ink hover:text-white border border-ink/15'
+              : 'bg-white/95 hover:bg-ink text-ink hover:text-white border border-border'
           }`}
         >
           {outOfStock ? (
-            <span>Sold Out</span>
+            <span>Sold out</span>
           ) : added ? (
             <>
               <Check className="w-3.5 h-3.5" aria-hidden="true" />
@@ -83,9 +81,7 @@ export default function ProductCard({ product, eager = false, onAddToCart, badge
             </>
           ) : (
             <>
-              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-ink text-white">
-                <ShoppingCart className="w-3 h-3" aria-hidden="true" />
-              </span>
+              <ShoppingCart className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Add</span>
             </>
           )}
@@ -94,15 +90,17 @@ export default function ProductCard({ product, eager = false, onAddToCart, badge
 
       <Link
         to={`/product/${product.id}`}
-        className="px-3 py-4 text-center space-y-1 flex-1 flex flex-col justify-center"
+        className="p-4 space-y-1 flex-1 flex flex-col justify-between"
       >
-        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-muted">
-          {product.brand}
-        </p>
-        <h3 className="font-medium text-sm sm:text-base text-ink leading-snug line-clamp-1">
-          {product.name}
-        </h3>
-        <div className="pt-0.5 flex items-center justify-center gap-2 text-sm">
+        <div>
+          <p className="text-[11px] font-medium uppercase tracking-wider text-muted">
+            {product.brand}
+          </p>
+          <h3 className="font-medium text-sm sm:text-base text-ink leading-snug line-clamp-1 mt-0.5">
+            {product.name}
+          </h3>
+        </div>
+        <div className="pt-1 flex items-baseline gap-2 text-sm">
           <span className="font-semibold text-ink">
             {formatRupees(finalPrice)}
           </span>

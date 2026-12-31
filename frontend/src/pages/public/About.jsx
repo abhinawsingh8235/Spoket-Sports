@@ -5,7 +5,7 @@ const MAPS_URL =
 
 export default function About() {
   return (
-    <div className="space-y-6 max-w-3xl">
+    <div className="space-y-6 max-w-3xl mx-auto">
       <section className="bg-card rounded-2xl p-5 sm:p-7 border border-gray-100 shadow-xs space-y-6">
         <div className="flex flex-col sm:flex-row gap-5 items-start">
           {/* Owner photo placeholder (grey box per Section 14) */}

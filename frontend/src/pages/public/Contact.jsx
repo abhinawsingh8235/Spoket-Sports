@@ -56,7 +56,7 @@ export default function Contact() {
   }
 
   return (
-    <div className="space-y-6 max-w-3xl">
+    <div className="space-y-6 max-w-3xl mx-auto">
       <section className="bg-card rounded-2xl p-5 sm:p-6 border border-gray-100 shadow-xs space-y-4">
         <div>
           <h1 className="text-2xl font-semibold text-ink">Enquire Now</h1>

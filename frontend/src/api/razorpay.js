@@ -51,7 +51,7 @@ export async function launchLiveRazorpay({
       contact: customerPhone || '',
     },
     theme: {
-      color: '#B06CFF',
+      color: '#EAE7E0',
     },
     handler: async (response) => {
       settled = true

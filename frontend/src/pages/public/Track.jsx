@@ -120,7 +120,7 @@ export default function Track() {
   const hasRefund = result?.refund_status && result.refund_status !== 'none'
 
   return (
-    <div className="space-y-6 max-w-2xl">
+    <div className="space-y-6 max-w-2xl mx-auto">
       <section className="bg-card rounded-2xl p-5 sm:p-6 border border-gray-100 shadow-xs space-y-4">
         <div>
           <h1 className="text-2xl font-semibold text-ink">Track Order</h1>

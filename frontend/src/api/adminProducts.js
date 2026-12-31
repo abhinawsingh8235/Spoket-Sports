@@ -4,7 +4,12 @@ import { compressImageToDataUrl } from '../utils/image'
 
 const useMock = () => import.meta.env.VITE_USE_MOCK === 'true'
 
-function toFormData(values, imageFile) {
+function normalizeFiles(imageInput) {
+  if (!imageInput) return []
+  return Array.isArray(imageInput) ? imageInput.filter(Boolean).slice(0, 5) : [imageInput]
+}
+
+function toFormData(values, imageInput) {
   const form = new FormData()
   form.append('name', values.name)
   form.append('brand', values.brand || '')
@@ -20,9 +25,9 @@ function toFormData(values, imageFile) {
   form.append('description', values.description || '')
   form.append('specs', JSON.stringify(values.specs || {}))
   form.append('is_active', values.is_active ? 'true' : 'false')
-  if (imageFile) {
-    form.append('images', imageFile)
-  }
+  normalizeFiles(imageInput).forEach((file) => {
+    form.append('images', file)
+  })
   return form
 }
 
@@ -43,15 +48,20 @@ function cleanValues(values) {
   }
 }
 
-export async function createAdminProduct(values, imageFile) {
+export async function createAdminProduct(values, imageInput) {
+  const files = normalizeFiles(imageInput)
   if (useMock()) {
     const list = getMockProducts()
     const nextId = list.reduce((max, p) => Math.max(max, Number(p.id) || 0), 0) + 1
-    const image = await compressImageToDataUrl(imageFile)
+    const compressed = await Promise.all(files.map((f) => compressImageToDataUrl(f)))
     const product = {
       id: nextId,
       ...cleanValues(values),
-      images: [{ url: image.dataUrl, width: image.width, height: image.height }],
+      images: compressed.map((img) => ({
+        url: img.dataUrl,
+        width: img.width,
+        height: img.height,
+      })),
       created_at: new Date().toISOString(),
     }
     if (!saveMockProducts([...list, product])) {
@@ -60,13 +70,14 @@ export async function createAdminProduct(values, imageFile) {
     return product
   }
 
-  const { data } = await apiClient.post('/products', toFormData(values, imageFile), {
+  const { data } = await apiClient.post('/products', toFormData(values, files), {
     headers: { 'Content-Type': 'multipart/form-data' },
   })
   return data
 }
 
-export async function updateAdminProduct(id, values, imageFile) {
+export async function updateAdminProduct(id, values, imageInput) {
+  const files = normalizeFiles(imageInput)
   if (useMock()) {
     const list = getMockProducts()
     const index = list.findIndex((p) => String(p.id) === String(id))
@@ -75,9 +86,13 @@ export async function updateAdminProduct(id, values, imageFile) {
     }
     const current = list[index]
     let images = current.images
-    if (imageFile) {
-      const image = await compressImageToDataUrl(imageFile)
-      images = [{ url: image.dataUrl, width: image.width, height: image.height }]
+    if (files.length > 0) {
+      const compressed = await Promise.all(files.map((f) => compressImageToDataUrl(f)))
+      images = compressed.map((img) => ({
+        url: img.dataUrl,
+        width: img.width,
+        height: img.height,
+      }))
     }
     const updated = { ...current, ...cleanValues(values), images }
     const next = [...list]
@@ -90,7 +105,7 @@ export async function updateAdminProduct(id, values, imageFile) {
 
   const { data } = await apiClient.put(
     `/products/${id}`,
-    toFormData(values, imageFile),
+    toFormData(values, files),
     { headers: { 'Content-Type': 'multipart/form-data' } }
   )
   return data

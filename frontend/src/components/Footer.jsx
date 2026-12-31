@@ -1,98 +1,62 @@
 import { Link } from 'react-router-dom'
-import { Phone, Mail, MapPin } from 'lucide-react'
 import SpocketLogo from './SpocketLogo'
 
 export default function Footer() {
   return (
-    <footer className="bg-ink text-white mt-16 pb-20 md:pb-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-10">
-        <div className="space-y-4">
+    <footer className="bg-ink text-[#F5F5F3] mt-16 pb-20 md:pb-8">
+      <div className="max-w-[1480px] mx-auto px-4 sm:px-8 lg:px-12 py-12 grid grid-cols-1 md:grid-cols-12 gap-10">
+        {/* About Spoket Sports */}
+        <div className="md:col-span-6 space-y-4">
           <SpocketLogo variant="light" size="sm" className="items-start" />
-          <p className="text-sm text-white/75 leading-relaxed max-w-xs">
+          <p className="text-sm text-[#C9C9C4] leading-relaxed max-w-md">
             Engineered for control, built for power. Surat&apos;s destination for pro-grade pickleball paddles and court essentials.
           </p>
-          <div className="text-xs text-white/60 space-y-1">
-            <p>Proprietor: Saket Beriwala</p>
-            <p>GSTIN: 24CBXPB5344L1Z9</p>
-          </div>
-        </div>
-
-        <div className="space-y-3 text-sm">
-          <p className="font-semibold text-xs uppercase tracking-[0.2em] text-accent">
-            Flagship Store
-          </p>
-          <p className="flex items-start gap-2.5 text-white/80">
-            <MapPin className="w-4 h-4 text-accent shrink-0 mt-1" aria-hidden="true" />
-            <span>
-              Shop no. TF-416, 4th floor, Lift no. 3, Green Signature Complex,
-              Near Rebounce, Vesu, Surat 395007
-            </span>
-          </p>
-          <p className="flex items-center gap-2.5">
-            <Phone className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
-            <a href="tel:+917984271855" className="text-white hover:text-accent transition-colors font-medium">
-              +91 79842 71855
-            </a>
-          </p>
-          <p className="flex items-center gap-2.5">
-            <Mail className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
-            <a href="mailto:spoketsports@gmail.com" className="text-white/85 hover:text-accent transition-colors">
-              spoketsports@gmail.com
-            </a>
+          <p className="text-xs text-[#8E8E88] leading-relaxed max-w-md">
+            Shop no. TF-416, 4th Floor, Lift no. 3, Green Signature Complex, Near Rebounce, Vesu, Surat 395007
           </p>
         </div>
 
-        <div className="space-y-3">
-          <p className="font-semibold text-xs uppercase tracking-[0.2em] text-accent">
-            Explore
+        {/* Contact Info */}
+        <div className="md:col-span-3 space-y-3">
+          <p className="text-xs font-medium uppercase tracking-wider text-[#8E8E88]">
+            Contact Info
           </p>
-          <ul className="grid grid-cols-2 gap-y-2.5 gap-x-4 text-sm text-white/80">
+          <ul className="space-y-2 text-sm text-[#C9C9C4]">
             <li>
-              <Link to="/" className="hover:text-white transition-colors">
-                Home
-              </Link>
+              <a href="tel:+917984271855" className="hover:text-white transition-colors">
+                +91 79842 71855
+              </a>
             </li>
             <li>
-              <Link to="/shop" className="hover:text-white transition-colors">
-                Shop
-              </Link>
+              <a href="mailto:spoketsports@gmail.com" className="hover:text-white transition-colors">
+                spoketsports@gmail.com
+              </a>
             </li>
-            <li>
-              <Link to="/about" className="hover:text-white transition-colors">
-                About Us
-              </Link>
-            </li>
-            <li>
-              <Link to="/gallery" className="hover:text-white transition-colors">
-                Gallery
-              </Link>
-            </li>
-            <li>
-              <Link to="/videos" className="hover:text-white transition-colors">
-                YouTube Video
-              </Link>
-            </li>
-            <li>
-              <Link to="/contact" className="hover:text-white transition-colors">
-                Enquiry
-              </Link>
-            </li>
-            <li>
-              <Link to="/track" className="hover:text-white transition-colors">
-                Track Order
-              </Link>
-            </li>
-            <li>
-              <Link to="/admin/login" className="hover:text-white transition-colors">
+            <li className="pt-2">
+              <Link to="/admin/login" className="text-[#8E8E88] hover:text-white transition-colors">
                 Owner Login
               </Link>
             </li>
           </ul>
         </div>
+
+        {/* Legal & Policies */}
+        <div className="md:col-span-3 space-y-3">
+          <p className="text-xs font-medium uppercase tracking-wider text-[#8E8E88]">
+            Legal &amp; Policies
+          </p>
+          <ul className="space-y-2 text-sm text-[#C9C9C4]">
+            <li><Link to="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
+            <li><Link to="/terms" className="hover:text-white transition-colors">Terms &amp; Conditions</Link></li>
+            <li><Link to="/shipping-policy" className="hover:text-white transition-colors">Shipping &amp; Delivery</Link></li>
+            <li><Link to="/refund-policy" className="hover:text-white transition-colors">Return &amp; Refund Policy</Link></li>
+          </ul>
+        </div>
       </div>
 
-      <div className="border-t border-white/10 py-5 text-center text-xs tracking-wider text-white/55 px-4">
-        © {new Date().getFullYear()} SPOKET SPORTS. ALL RIGHTS RESERVED.
+      <div className="max-w-[1480px] mx-auto px-4 sm:px-8 lg:px-12 border-t border-white/10 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#8E8E88]">
+        <span>© {new Date().getFullYear()} SPOKET SPORTS · Proprietor: Saket Beriwala</span>
+        <span>GSTIN: 24CBXPB5344L1Z9</span>
       </div>
     </footer>
   )

@@ -23,15 +23,15 @@ export default function MockPaymentSheet({
       aria-labelledby="mock-rzp-title"
       className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
     >
-      <div className="bg-card rounded-2xl max-w-md w-full overflow-hidden shadow-xl border border-gray-200">
-        <div className="bg-primary text-white p-4 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-accent" aria-hidden="true" />
+      <div className="bg-white rounded-[18px] max-w-md w-full overflow-hidden shadow-xl border border-border">
+        <div className="bg-sand border-b border-border text-ink p-4 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <ShieldCheck className="w-5 h-5 text-ink" aria-hidden="true" />
             <div>
               <p id="mock-rzp-title" className="font-semibold text-base">
                 SPOKET SPORTS (Mock Razorpay)
               </p>
-              <p className="text-xs text-white/90">Order {orderNo}</p>
+              <p className="text-xs text-muted">Order {orderNo}</p>
             </div>
           </div>
 
@@ -40,7 +40,7 @@ export default function MockPaymentSheet({
             onClick={onCancel}
             disabled={processing}
             aria-label="Dismiss payment"
-            className="w-11 h-11 rounded-xl flex items-center justify-center hover:bg-white/15 cursor-pointer disabled:opacity-50"
+            className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-black/5 cursor-pointer disabled:opacity-50"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>

@@ -18,10 +18,13 @@ const Gallery = lazy(() => import('./pages/public/Gallery'))
 const Videos = lazy(() => import('./pages/public/Videos'))
 const PaymentInfo = lazy(() => import('./pages/public/PaymentInfo'))
 const Contact = lazy(() => import('./pages/public/Contact'))
+const LegalPolicies = lazy(() => import('./pages/public/LegalPolicies'))
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'))
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'))
 const ForgotPassword = lazy(() => import('./pages/admin/ForgotPassword'))
 const ResetPassword = lazy(() => import('./pages/admin/ResetPassword'))
+
+const PAGE_CONTAINER = 'max-w-[1480px] mx-auto px-4 sm:px-8 lg:px-12 py-8 sm:py-10'
 
 export default function App() {
   return (
@@ -32,7 +35,7 @@ export default function App() {
         <main className="flex-1 w-full">
           <Suspense
             fallback={
-              <div className="max-w-7xl mx-auto px-4 py-8">
+              <div className={PAGE_CONTAINER}>
                 <PageSkeleton />
               </div>
             }
@@ -42,7 +45,7 @@ export default function App() {
               <Route
                 path="/shop"
                 element={
-                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                  <div className={PAGE_CONTAINER}>
                     <Shop />
                   </div>
                 }
@@ -50,7 +53,7 @@ export default function App() {
               <Route
                 path="/product/:id"
                 element={
-                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                  <div className={PAGE_CONTAINER}>
                     <ProductDetail />
                   </div>
                 }
@@ -58,7 +61,7 @@ export default function App() {
               <Route
                 path="/cart"
                 element={
-                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                  <div className={PAGE_CONTAINER}>
                     <Cart />
                   </div>
                 }
@@ -66,7 +69,7 @@ export default function App() {
               <Route
                 path="/checkout"
                 element={
-                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                  <div className={PAGE_CONTAINER}>
                     <Checkout />
                   </div>
                 }
@@ -74,7 +77,7 @@ export default function App() {
               <Route
                 path="/order-placed/:orderNo"
                 element={
-                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                  <div className={PAGE_CONTAINER}>
                     <OrderPlaced />
                   </div>
                 }
@@ -82,7 +85,7 @@ export default function App() {
               <Route
                 path="/track"
                 element={
-                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                  <div className={PAGE_CONTAINER}>
                     <Track />
                   </div>
                 }
@@ -90,7 +93,7 @@ export default function App() {
               <Route
                 path="/about"
                 element={
-                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                  <div className={PAGE_CONTAINER}>
                     <About />
                   </div>
                 }
@@ -98,7 +101,7 @@ export default function App() {
               <Route
                 path="/gallery"
                 element={
-                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                  <div className={PAGE_CONTAINER}>
                     <Gallery />
                   </div>
                 }
@@ -106,7 +109,7 @@ export default function App() {
               <Route
                 path="/videos"
                 element={
-                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                  <div className={PAGE_CONTAINER}>
                     <Videos />
                   </div>
                 }
@@ -114,7 +117,7 @@ export default function App() {
               <Route
                 path="/payment"
                 element={
-                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                  <div className={PAGE_CONTAINER}>
                     <PaymentInfo />
                   </div>
                 }
@@ -122,15 +125,47 @@ export default function App() {
               <Route
                 path="/contact"
                 element={
-                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                  <div className={PAGE_CONTAINER}>
                     <Contact />
+                  </div>
+                }
+              />
+              <Route
+                path="/privacy-policy"
+                element={
+                  <div className={PAGE_CONTAINER}>
+                    <LegalPolicies activeSection="privacy" />
+                  </div>
+                }
+              />
+              <Route
+                path="/terms"
+                element={
+                  <div className={PAGE_CONTAINER}>
+                    <LegalPolicies activeSection="terms" />
+                  </div>
+                }
+              />
+              <Route
+                path="/shipping-policy"
+                element={
+                  <div className={PAGE_CONTAINER}>
+                    <LegalPolicies activeSection="shipping" />
+                  </div>
+                }
+              />
+              <Route
+                path="/refund-policy"
+                element={
+                  <div className={PAGE_CONTAINER}>
+                    <LegalPolicies activeSection="refund" />
                   </div>
                 }
               />
               <Route
                 path="/admin/login"
                 element={
-                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                  <div className={PAGE_CONTAINER}>
                     <AdminLogin />
                   </div>
                 }
@@ -138,7 +173,7 @@ export default function App() {
               <Route
                 path="/admin/forgot-password"
                 element={
-                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                  <div className={PAGE_CONTAINER}>
                     <ForgotPassword />
                   </div>
                 }
@@ -146,7 +181,7 @@ export default function App() {
               <Route
                 path="/admin/reset-password"
                 element={
-                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                  <div className={PAGE_CONTAINER}>
                     <ResetPassword />
                   </div>
                 }
@@ -154,7 +189,7 @@ export default function App() {
               <Route
                 path="/admin"
                 element={
-                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                  <div className={PAGE_CONTAINER}>
                     <AdminDashboard />
                   </div>
                 }
