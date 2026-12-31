@@ -121,10 +121,12 @@ export default function Track() {
 
   return (
     <div className="space-y-6 max-w-2xl mx-auto">
-      <section className="bg-card rounded-2xl p-5 sm:p-6 border border-gray-100 shadow-xs space-y-4">
+      <section className="bg-white rounded-[14px] p-6 sm:p-8 border border-border space-y-5">
         <div>
-          <h1 className="text-2xl font-semibold text-ink">Track Order</h1>
-          <p className="text-gray-600 mt-1">
+          <h1 className="font-serif text-3xl font-normal tracking-[-0.02em] text-ink">
+            Track Order
+          </h1>
+          <p className="text-sm text-muted mt-1">
             Enter your order number and the 10-digit phone number used at checkout.
           </p>
         </div>

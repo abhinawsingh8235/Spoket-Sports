@@ -1,16 +1,18 @@
 export default function PaymentInfo() {
   return (
-    <section className="bg-card rounded-2xl p-6 shadow-xs border border-gray-100 space-y-4">
-      <h1 className="text-2xl font-semibold text-ink">Payment Information</h1>
-      <p className="text-gray-700">
+    <section className="max-w-3xl mx-auto bg-white rounded-[14px] p-6 sm:p-8 border border-border space-y-5">
+      <h1 className="font-serif text-3xl font-normal tracking-[-0.02em] text-ink">
+        Payment Information
+      </h1>
+      <p className="text-sm sm:text-base text-muted leading-relaxed">
         We accept online payments (UPI, Cards, Net Banking via Razorpay) and Cash on Delivery (within eligible order limits).
       </p>
-      <div className="rounded-xl bg-bg p-4 text-sm md:text-base space-y-1.5">
-        <p><span className="font-semibold">Trade Name:</span> M/S. SPOKET</p>
-        <p><span className="font-semibold">Bank:</span> ICICI BANK</p>
-        <p><span className="font-semibold">IFSC:</span> ICIC0000052</p>
-        <p><span className="font-semibold">UPI ID:</span> MSSPOKET.eazypay@icici</p>
-        <p><span className="font-semibold">GSTIN:</span> 24CBXPB5344L1Z9</p>
+      <div className="rounded-[12px] bg-surface border border-border p-5 text-sm sm:text-base space-y-2">
+        <p><span className="font-medium text-muted">Trade Name:</span> <span className="font-medium text-ink">M/S. SPOKET</span></p>
+        <p><span className="font-medium text-muted">Bank:</span> <span className="font-medium text-ink">ICICI BANK</span></p>
+        <p><span className="font-medium text-muted">IFSC:</span> <span className="font-medium text-ink">ICIC0000052</span></p>
+        <p><span className="font-medium text-muted">UPI ID:</span> <span className="font-medium text-ink">MSSPOKET.eazypay@icici</span></p>
+        <p><span className="font-medium text-muted">GSTIN:</span> <span className="font-medium text-ink">24CBXPB5344L1Z9</span></p>
       </div>
     </section>
   )

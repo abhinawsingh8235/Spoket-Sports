@@ -57,10 +57,12 @@ export default function Contact() {
 
   return (
     <div className="space-y-6 max-w-3xl mx-auto">
-      <section className="bg-card rounded-2xl p-5 sm:p-6 border border-gray-100 shadow-xs space-y-4">
+      <section className="bg-white rounded-[14px] p-6 sm:p-8 border border-border space-y-5">
         <div>
-          <h1 className="text-2xl font-semibold text-ink">Enquire Now</h1>
-          <p className="text-gray-600 mt-1">
+          <h1 className="font-serif text-3xl font-normal tracking-[-0.02em] text-ink">
+            Enquire Now
+          </h1>
+          <p className="text-sm text-muted mt-1">
             Ask about paddle weights, bulk orders, or availability.
           </p>
         </div>
@@ -154,15 +156,17 @@ export default function Contact() {
       </section>
 
       {/* Direct contact options (no embedded map per Section 5.1) */}
-      <section className="bg-card rounded-2xl p-5 sm:p-6 border border-gray-100 shadow-xs space-y-4">
-        <h2 className="text-xl font-semibold text-ink">Direct Contact</h2>
+      <section className="bg-white rounded-[14px] p-6 sm:p-8 border border-border space-y-4">
+        <h2 className="font-serif text-2xl font-normal tracking-[-0.015em] text-ink">
+          Direct Contact
+        </h2>
 
         <div className="flex flex-col sm:flex-row gap-3">
           <a
             href="tel:+917984271855"
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-semibold transition-colors"
+            className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-full bg-ink hover:bg-black text-white text-sm font-medium transition-colors"
           >
-            <Phone className="w-5 h-5" aria-hidden="true" />
+            <Phone className="w-4 h-4" aria-hidden="true" />
             <span>Call 79842 71855</span>
           </a>
 
@@ -170,9 +174,9 @@ export default function Contact() {
             href="https://wa.me/917984271855"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-success hover:bg-[#178249] text-white font-semibold transition-colors"
+            className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-full bg-success hover:bg-[#167e43] text-white text-sm font-medium transition-colors"
           >
-            <MessageCircle className="w-5 h-5" aria-hidden="true" />
+            <MessageCircle className="w-4 h-4" aria-hidden="true" />
             <span>WhatsApp</span>
           </a>
         </div>
