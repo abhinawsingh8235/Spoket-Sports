@@ -4,7 +4,7 @@ import { submitEnquiry } from '../../api/enquiries'
 import Button from '../../components/Button'
 
 const MAPS_URL =
-  'https://www.google.com/maps/search/?api=1&query=Green+Signature+Complex+Vesu+Surat+395007'
+  'https://www.google.com/maps/search/?api=1&query=Vesu+Surat'
 
 export default function Contact() {
   const [form, setForm] = useState({ name: '', phone: '', message: '' })
@@ -163,15 +163,15 @@ export default function Contact() {
 
         <div className="flex flex-col sm:flex-row gap-3">
           <a
-            href="tel:+917984271855"
+            href="tel:+910000000000"
             className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-full bg-ink hover:bg-black text-white text-sm font-medium transition-colors"
           >
             <Phone className="w-4 h-4" aria-hidden="true" />
-            <span>Call 79842 71855</span>
+            <span>Call +91 79XXX XX855</span>
           </a>
 
           <a
-            href="https://wa.me/917984271855"
+            href="https://wa.me/910000000000"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-full bg-success hover:bg-[#167e43] text-white text-sm font-medium transition-colors"
@@ -183,20 +183,19 @@ export default function Contact() {
 
         <div className="space-y-2.5 pt-1 text-base text-ink">
           <p className="flex items-center gap-2.5">
-            <Mail className="w-5 h-5 text-primary-dark shrink-0" aria-hidden="true" />
-            <a href="mailto:spoketsports@gmail.com" className="hover:underline">
-              spoketsports@gmail.com
+            <Mail className="w-5 h-5 text-ink shrink-0" aria-hidden="true" />
+            <a href="mailto:spoket***@example.com" className="hover:underline">
+              spoket***@example.com
             </a>
           </p>
 
-          <p className="flex items-start gap-2.5 text-gray-700">
+          <p className="flex items-start gap-2.5 text-muted">
             <MapPin
-              className="w-5 h-5 text-primary-dark shrink-0 mt-0.5"
+              className="w-5 h-5 text-ink shrink-0 mt-0.5"
               aria-hidden="true"
             />
             <span>
-              Shop no. TF-416, 4th floor, Lift no. 3, Green Signature Complex,
-              Near Rebounce, Vesu, Surat 395007
+              Unit XX, Sample Sports Complex, Vesu, Surat 395XXX
             </span>
           </p>
 

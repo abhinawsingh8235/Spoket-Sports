@@ -12,7 +12,7 @@ export default function PaymentInfo() {
         <p><span className="font-medium text-muted">Bank:</span> <span className="font-medium text-ink">ICICI BANK</span></p>
         <p><span className="font-medium text-muted">IFSC:</span> <span className="font-medium text-ink">ICIC0000052</span></p>
         <p><span className="font-medium text-muted">UPI ID:</span> <span className="font-medium text-ink">MSSPOKET.eazypay@icici</span></p>
-        <p><span className="font-medium text-muted">GSTIN:</span> <span className="font-medium text-ink">24CBXPB5344L1Z9</span></p>
+        <p><span className="font-medium text-muted">GSTIN:</span> <span className="font-medium text-ink">24CBXPBXXXXL1Z9</span></p>
       </div>
     </section>
   )

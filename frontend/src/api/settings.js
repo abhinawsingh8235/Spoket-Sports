@@ -5,11 +5,11 @@ const useMock = () => import.meta.env.VITE_USE_MOCK === 'true'
 
 export const DEFAULT_SETTINGS = {
   shop_name: 'SPOKET SPORTS',
-  phone: '79842 71855',
-  email: 'spoketsports@gmail.com',
+  phone: '79XXX XX855',
+  email: 'spoket***@example.com',
   address:
-    'Shop no. TF-416, 4th floor, Lift no. 3, Green Signature Complex, Near Rebounce, Vesu, Surat 395007',
-  gstin: '24CBXPB5344L1Z9',
+    'Unit XX, Sample Sports Complex, Vesu, Surat 395XXX',
+  gstin: '24CBXPBXXXXL1Z9',
   delivery_charge: 60,
   free_delivery_above: 1000,
   cod_limit: 5000,

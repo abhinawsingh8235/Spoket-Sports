@@ -12,7 +12,7 @@ export default function Footer() {
             Engineered for control, built for power. Surat&apos;s destination for pro-grade pickleball paddles and court essentials.
           </p>
           <p className="text-xs text-[#8E8E88] leading-relaxed max-w-md">
-            Shop no. TF-416, 4th Floor, Lift no. 3, Green Signature Complex, Near Rebounce, Vesu, Surat 395007
+            Unit XX, Sample Sports Complex, Vesu, Surat 395XXX
           </p>
         </div>
 
@@ -23,13 +23,13 @@ export default function Footer() {
           </p>
           <ul className="space-y-2 text-sm text-[#C9C9C4]">
             <li>
-              <a href="tel:+917984271855" className="hover:text-white transition-colors">
-                +91 79842 71855
+              <a href="tel:+910000000000" className="hover:text-white transition-colors">
+                +91 79XXX XX855
               </a>
             </li>
             <li>
-              <a href="mailto:spoketsports@gmail.com" className="hover:text-white transition-colors">
-                spoketsports@gmail.com
+              <a href="mailto:spoket***@example.com" className="hover:text-white transition-colors">
+                spoket***@example.com
               </a>
             </li>
             <li className="pt-2">
@@ -56,7 +56,7 @@ export default function Footer() {
 
       <div className="max-w-[1480px] mx-auto px-4 sm:px-8 lg:px-12 border-t border-white/10 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#8E8E88]">
         <span>© {new Date().getFullYear()} SPOKET SPORTS · Proprietor: Saket Beriwala</span>
-        <span>GSTIN: 24CBXPB5344L1Z9</span>
+        <span>GSTIN: 24CBXPBXXXXL1Z9</span>
       </div>
     </footer>
   )

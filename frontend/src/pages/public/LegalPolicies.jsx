@@ -12,7 +12,7 @@ const SECTIONS = {
       'Information We Collect: When you place an order, submit an enquiry, or contact us, we collect your name, phone number, email address, and shipping address solely to process your order, arrange delivery, and provide customer support.',
       'Payment Security: All online payments are processed securely through Razorpay using encrypted payment gateways. We do not store your credit/debit card numbers, UPI PINs, or net banking credentials on our servers.',
       'Data Sharing: We share your delivery details only with our trusted courier partners to fulfil your shipment. We never sell, rent, or trade your personal information to third parties for marketing purposes.',
-      'Your Rights: You may request access to, correction of, or deletion of your personal data at any time by writing to spoketsports@gmail.com or calling +91 79842 71855.',
+      'Your Rights: You may request access to, correction of, or deletion of your personal data at any time by writing to spoket***@example.com or calling +91 79XXX XX855.',
     ],
   },
   terms: {
@@ -37,7 +37,7 @@ const SECTIONS = {
       'Orders are processed and dispatched from our Vesu, Surat warehouse within 24–48 business hours of order confirmation (excluding Sundays and public holidays).',
       'Shipping Charges: We offer free standard shipping across India on orders above ₹1,999. For orders below ₹1,999, standard shipping charges apply at checkout.',
       'Estimated Delivery Time: Deliveries within Gujarat typically arrive in 2–3 business days. Deliveries to metro cities and the rest of India typically take 4–7 business days depending on courier serviceability.',
-      'Store Pickup: Customers in Surat can also collect their orders directly from our flagship store at TF-416, 4th Floor, Lift No. 3, Green Signature Complex, Near Rebounce, Vesu, Surat 395007.',
+      'Store Pickup: Customers in Surat can also collect their orders directly from our flagship store at Unit XX, Sample Sports Complex, Vesu, Surat 395XXX.',
     ],
   },
   refund: {
@@ -46,7 +46,7 @@ const SECTIONS = {
     icon: RotateCcw,
     updated: 'December 2026',
     paragraphs: [
-      'We take pride in the quality of every paddle and court accessory we ship. If you receive a damaged, defective, or incorrect item, please contact us within 48 hours of delivery with photos/unboxing video at spoketsports@gmail.com or WhatsApp +91 79842 71855.',
+      'We take pride in the quality of every paddle and court accessory we ship. If you receive a damaged, defective, or incorrect item, please contact us within 48 hours of delivery with photos/unboxing video at spoket***@example.com or WhatsApp +91 79XXX XX855.',
       'Eligibility for Returns: Returned items must be unused, unplayed, and in their original packaging with protective grip wrap and tags intact.',
       'Replacements & Refunds: Once the returned item is inspected and approved, we will dispatch a free replacement or initiate a full refund to your original payment method within 5–7 business days.',
     ],
@@ -64,7 +64,7 @@ export default function LegalPolicies({ activeSection = 'privacy' }) {
           Legal &amp; Policies
         </h1>
         <p className="text-xs sm:text-sm text-muted tracking-[0.16em] uppercase">
-          SPOKET SPORTS · Proprietor: Saket Beriwala · GSTIN: 24CBXPB5344L1Z9
+          SPOKET SPORTS · Proprietor: Saket Beriwala · GSTIN: 24CBXPBXXXXL1Z9
         </p>
       </div>
 

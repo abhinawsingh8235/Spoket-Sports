@@ -1,7 +1,7 @@
 import { MapPin, Phone, Mail, ExternalLink } from 'lucide-react'
 
 const MAPS_URL =
-  'https://www.google.com/maps/search/?api=1&query=Green+Signature+Complex+Vesu+Surat+395007'
+  'https://www.google.com/maps/search/?api=1&query=Vesu+Surat'
 
 export default function About() {
   return (
@@ -45,22 +45,21 @@ export default function About() {
           <p className="flex items-start gap-2.5 text-muted">
             <MapPin className="w-5 h-5 text-ink shrink-0 mt-0.5" aria-hidden="true" />
             <span>
-              Shop no. TF-416, 4th floor, Lift no. 3, Green Signature Complex,
-              Near Rebounce, Vesu, Surat 395007
+              Unit XX, Sample Sports Complex, Vesu, Surat 395XXX
             </span>
           </p>
 
           <p className="flex items-center gap-2.5">
             <Phone className="w-5 h-5 text-ink shrink-0" aria-hidden="true" />
-            <a href="tel:+917984271855" className="font-medium hover:underline">
-              79842 71855
+            <a href="tel:+910000000000" className="font-medium hover:underline">
+              +91 79XXX XX855
             </a>
           </p>
 
           <p className="flex items-center gap-2.5">
             <Mail className="w-5 h-5 text-ink shrink-0" aria-hidden="true" />
-            <a href="mailto:spoketsports@gmail.com" className="hover:underline">
-              spoketsports@gmail.com
+            <a href="mailto:spoket***@example.com" className="hover:underline">
+              spoket***@example.com
             </a>
           </p>
 

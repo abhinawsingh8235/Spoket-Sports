@@ -5,10 +5,10 @@ import { getProducts } from '../../api/products'
 import ProductCard from '../../components/ProductCard'
 import Skeleton from '../../components/Skeleton'
 import SpocketLogo from '../../components/SpocketLogo'
-import mizuPosterImg from '../../assets/products/mizu.jpg'
-import zardPosterImg from '../../assets/products/zard.jpg'
 import raijinPosterImg from '../../assets/products/raijin.jpg'
 import techGen4Img from '../../assets/products/tech-gen4.jpg'
+import materialCarbonImg from '../../assets/gallery/material-carbon.jpg'
+import materialFibreglassImg from '../../assets/gallery/material-fibreglass.jpg'
 
 const HERO_SLIDES = [
   {
@@ -21,22 +21,22 @@ const HERO_SLIDES = [
     label: 'TANSO RAIJIN · Wider Neck',
   },
   {
-    id: 'mizu',
-    tag: '2026 Collection',
-    title: 'Precision pickleball paddles, built for control.',
-    description:
-      'Lightweight 220g fibreglass and 13mm honeycomb core engineered for clean touch and confident power on every rally.',
-    image: mizuPosterImg,
-    label: 'SPOKET MIZU · 13mm Core',
-  },
-  {
-    id: 'zard',
+    id: 'carbon-tech',
     tag: 'Pro Carbon Series',
     title: 'FCT700 carbon spin, 16mm Blast core.',
     description:
-      '4th-generation thermoformed molecular foam with DuraEdge perimeter guard for maximum dwell time and tournament spin.',
-    image: zardPosterImg,
-    label: 'TANSO ZARD · 16mm Core',
+      'Roughened FCT700 carbon surface, DuraEdge polyurethane guard, and Hexacore honeycomb for maximum spin and sweet spot.',
+    image: materialCarbonImg,
+    label: 'FCT700 CARBON · Material Breakdown',
+  },
+  {
+    id: 'fibreglass-tech',
+    tag: 'Power & Control',
+    title: 'S-Fibreglass power with low vibrations.',
+    description:
+      'Engineered with S-Fibreglass face, DuraEdge perimeter guard, and uniform Hexacore polypropylene honeycomb.',
+    image: materialFibreglassImg,
+    label: 'S-FIBREGLASS · Material Breakdown',
   },
 ]
 
