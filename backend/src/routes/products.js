@@ -113,9 +113,19 @@ router.get('/:id', optionalAdmin, async (req, res) => {
 
 router.post('/', requireAdmin, photoUpload, async (req, res) => {
   const data = productSchema.parse(req.body)
-  if (!req.file) throw new HttpError(400, 'Add a product photo.')
+  const files = Array.isArray(req.files) ? req.files : req.file ? [req.file] : []
+  if (files.length === 0) throw new HttpError(400, 'Add a product photo.')
 
-  const photo = await saveProductPhoto(req.file.buffer)
+  const photos = []
+  try {
+    for (const file of files) {
+      photos.push(await saveProductPhoto(file.buffer))
+    }
+  } catch (err) {
+    for (const p of photos) await removePhoto(p.url)
+    throw err
+  }
+
   const conn = await pool.getConnection()
   try {
     await conn.beginTransaction()
@@ -134,15 +144,18 @@ router.post('/', requireAdmin, photoUpload, async (req, res) => {
         data.is_active ? 1 : 0,
       ]
     )
-    await conn.query(
-      'INSERT INTO product_images (product_id, url, width, height, position) VALUES (?, ?, ?, ?, 0)',
-      [result.insertId, photo.url, photo.width, photo.height]
-    )
+    for (let i = 0; i < photos.length; i += 1) {
+      const photo = photos[i]
+      await conn.query(
+        'INSERT INTO product_images (product_id, url, width, height, position) VALUES (?, ?, ?, ?, ?)',
+        [result.insertId, photo.url, photo.width, photo.height, i]
+      )
+    }
     await conn.commit()
     res.status(201).json(await fetchProduct(result.insertId))
   } catch (err) {
     await conn.rollback()
-    await removePhoto(photo.url)
+    for (const p of photos) await removePhoto(p.url)
     throw err
   } finally {
     conn.release()
@@ -155,7 +168,17 @@ router.put('/:id', requireAdmin, photoUpload, async (req, res) => {
   const [existing] = await pool.query('SELECT id FROM products WHERE id = ?', [id])
   if (existing.length === 0) throw new HttpError(404, 'Product not found')
 
-  const newPhoto = req.file ? await saveProductPhoto(req.file.buffer) : null
+  const files = Array.isArray(req.files) ? req.files : req.file ? [req.file] : []
+  const newPhotos = []
+  try {
+    for (const file of files) {
+      newPhotos.push(await saveProductPhoto(file.buffer))
+    }
+  } catch (err) {
+    for (const p of newPhotos) await removePhoto(p.url)
+    throw err
+  }
+
   const conn = await pool.getConnection()
   let oldUrls = []
   try {
@@ -176,19 +199,22 @@ router.put('/:id', requireAdmin, photoUpload, async (req, res) => {
         id,
       ]
     )
-    if (newPhoto) {
+    if (newPhotos.length > 0) {
       const [old] = await conn.query('SELECT url FROM product_images WHERE product_id = ?', [id])
       oldUrls = old.map((o) => o.url)
       await conn.query('DELETE FROM product_images WHERE product_id = ?', [id])
-      await conn.query(
-        'INSERT INTO product_images (product_id, url, width, height, position) VALUES (?, ?, ?, ?, 0)',
-        [id, newPhoto.url, newPhoto.width, newPhoto.height]
-      )
+      for (let i = 0; i < newPhotos.length; i += 1) {
+        const photo = newPhotos[i]
+        await conn.query(
+          'INSERT INTO product_images (product_id, url, width, height, position) VALUES (?, ?, ?, ?, ?)',
+          [id, photo.url, photo.width, photo.height, i]
+        )
+      }
     }
     await conn.commit()
   } catch (err) {
     await conn.rollback()
-    if (newPhoto) await removePhoto(newPhoto.url)
+    for (const p of newPhotos) await removePhoto(p.url)
     throw err
   } finally {
     conn.release()
