@@ -1,106 +1,225 @@
-import { Link, NavLink } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import {
-  Home,
+  Search,
   ShoppingBag,
-  Info,
-  Images,
-  Video,
-  CreditCard,
-  MessageSquare,
-  ShoppingCart,
   PackageSearch,
+  Menu,
+  X,
+  Phone,
+  MapPin,
 } from 'lucide-react'
 import { useCart } from '../context/CartContext'
-import logo from '../assets/SPOKET_LOGO.jpg'
+import SpocketLogo from './SpocketLogo'
 
-const DESKTOP_NAV_ITEMS = [
-  { to: '/', label: 'Home', icon: Home, end: true },
-  { to: '/shop', label: 'Shop', icon: ShoppingBag },
-  { to: '/about', label: 'About Us', icon: Info },
-  { to: '/gallery', label: 'Gallery', icon: Images },
-  { to: '/videos', label: 'YouTube Videos', icon: Video },
-  { to: '/payment', label: 'Payment info', icon: CreditCard },
-  { to: '/contact', label: 'Enquire Now', icon: MessageSquare },
+const NAV_ITEMS = [
+  { to: '/', label: 'HOME', end: true },
+  { to: '/shop', label: 'SHOP' },
+  { to: '/about', label: 'ABOUT US' },
+  { to: '/gallery', label: 'GALLERY' },
+  { to: '/videos', label: 'YOUTUBE VIDEO' },
+  { to: '/contact', label: 'ENQUIRY' },
 ]
 
 export function TopBar({ cartCount }) {
   const { totalCount } = useCart()
   const count = typeof cartCount === 'number' ? cartCount : totalCount
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+  const navigate = useNavigate()
+
+  function handleSearchSubmit(e) {
+    e.preventDefault()
+    const trimmed = searchQuery.trim()
+    setSearchOpen(false)
+    if (trimmed) {
+      navigate(`/shop?q=${encodeURIComponent(trimmed)}`)
+    } else {
+      navigate('/shop')
+    }
+  }
 
   return (
-    <header className="sticky top-0 z-40 bg-primary text-white shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 h-16 md:h-[72px] flex items-center justify-between gap-3">
-        <Link
-          to="/"
-          className="flex items-center gap-2.5 min-h-[44px] rounded-lg px-1"
-        >
-          <img
-            src={logo}
-            alt="SPOKET logo"
-            width={48}
-            height={48}
-            decoding="async"
-            className="h-10 w-10 md:h-12 md:w-12 rounded-lg object-cover shrink-0"
-          />
-          <span className="font-semibold text-lg md:text-xl tracking-wide text-white leading-tight">
-            SPOKET SPORTS
-          </span>
-        </Link>
+    <header className="sticky top-0 z-40 bg-white border-b border-border">
+      {/* Top Utility Bar (like Dheu) */}
+      <div className="hidden md:block border-b border-border/70 bg-bg text-xs text-muted">
+        <div className="max-w-7xl mx-auto px-6 h-9 flex items-center justify-between">
+          <div className="flex items-center gap-5">
+            <Link to="/about" className="hover:text-ink transition-colors">
+              About Us
+            </Link>
+            <Link to="/contact" className="hover:text-ink transition-colors">
+              Enquiry
+            </Link>
+            <Link to="/payment" className="hover:text-ink transition-colors">
+              Payment Info
+            </Link>
+            <Link to="/track" className="hover:text-ink transition-colors">
+              Track Order
+            </Link>
+          </div>
+          <div className="flex items-center gap-5">
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5 text-ink" aria-hidden="true" />
+              Vesu, Surat
+            </span>
+            <a
+              href="tel:+917984271855"
+              className="inline-flex items-center gap-1.5 hover:text-ink transition-colors"
+            >
+              <Phone className="w-3.5 h-3.5 text-ink" aria-hidden="true" />
+              +91 79842 71855
+            </a>
+          </div>
+        </div>
+      </div>
 
-        <div className="flex items-center gap-2 md:gap-3">
+      {/* Centered Logo Row */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 md:h-24 grid grid-cols-3 items-center">
+        {/* Left: Mobile Menu + Search */}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full text-ink hover:bg-surface transition-colors cursor-pointer"
+          >
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSearchOpen((v) => !v)}
+            aria-label="Search products"
+            className="inline-flex items-center justify-center w-10 h-10 rounded-full text-ink hover:bg-surface transition-colors cursor-pointer"
+          >
+            <Search className="w-5 h-5 stroke-[1.75]" />
+          </button>
+        </div>
+
+        {/* Center: Brand Logo */}
+        <div className="flex justify-center">
+          <Link to="/" aria-label="Spoket Sports Home" className="py-1">
+            <SpocketLogo variant="dark" size="md" />
+          </Link>
+        </div>
+
+        {/* Right: Track Order + Cart */}
+        <div className="flex items-center justify-end gap-2 sm:gap-3">
           <Link
             to="/track"
-            className="hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm md:text-base transition-colors"
+            aria-label="Track Order"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-medium tracking-wider uppercase text-ink hover:bg-surface transition-colors"
           >
-            <PackageSearch className="w-5 h-5" aria-hidden="true" />
-            <span>Track Order</span>
+            <PackageSearch className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
+            <span className="hidden lg:inline">Track</span>
           </Link>
 
           <Link
             to="/cart"
             aria-label={`Cart with ${count} items`}
-            className="relative inline-flex items-center gap-2 min-h-[44px] px-3.5 rounded-xl bg-white text-ink font-semibold hover:bg-accent transition-colors"
+            className="relative inline-flex items-center justify-center w-10 h-10 rounded-full text-ink hover:bg-surface transition-colors"
           >
-            <ShoppingCart className="w-5 h-5" aria-hidden="true" />
-            <span className="hidden sm:inline">Cart</span>
-            <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded-full bg-accent text-ink text-sm font-semibold">
-              {count}
-            </span>
+            <ShoppingBag className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
+            {count > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-ink text-white text-[10px] font-semibold">
+                {count}
+              </span>
+            )}
           </Link>
         </div>
       </div>
-    </header>
-  )
-}
 
-export function DesktopSidebar() {
-  return (
-    <aside
-      aria-label="Primary navigation"
-      className="hidden md:flex md:flex-col md:w-64 shrink-0 gap-2.5"
-    >
-      <nav className="flex flex-col gap-2.5 sticky top-24">
-        {DESKTOP_NAV_ITEMS.map((item) => {
-          const Icon = item.icon
-          return (
+      {/* Expandable Search Bar */}
+      {searchOpen && (
+        <div className="border-t border-border bg-bg px-4 py-3">
+          <form
+            onSubmit={handleSearchSubmit}
+            className="max-w-xl mx-auto flex items-center gap-2"
+          >
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search pickleball paddles, Mizu, Raijin, Zard..."
+              autoFocus
+              className="flex-1 h-10 px-4 rounded-full border border-border bg-white text-sm text-ink"
+            />
+            <button
+              type="submit"
+              className="h-10 px-5 rounded-full bg-ink text-white text-xs font-semibold uppercase tracking-widest hover:bg-black transition-colors cursor-pointer"
+            >
+              Search
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* Desktop Horizontal Nav Bar (Dheu style) */}
+      <nav
+        aria-label="Primary navigation"
+        className="hidden md:block border-t border-border/60 bg-white"
+      >
+        <div className="max-w-7xl mx-auto px-6 flex items-center justify-center gap-7 lg:gap-10 h-12">
+          {NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.end}
               className={({ isActive }) =>
-                `flex items-center gap-3 min-h-[48px] px-4 py-3 rounded-xl font-semibold text-base transition-colors shadow-xs ${
+                `relative py-2 text-[12px] lg:text-[13px] font-medium tracking-[0.18em] uppercase transition-colors ${
                   isActive
-                    ? 'bg-primary text-white ring-2 ring-accent'
-                    : 'bg-primary/90 hover:bg-primary-dark text-white'
+                    ? 'text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-ink'
+                    : 'text-muted hover:text-ink'
                 }`
               }
             >
-              <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
-              <span>{item.label}</span>
+              {item.label}
             </NavLink>
-          )
-        })}
+          ))}
+        </div>
       </nav>
-    </aside>
+
+      {/* Mobile Drawer Menu */}
+      {mobileOpen && (
+        <nav
+          aria-label="Mobile drawer navigation"
+          className="md:hidden border-t border-border bg-white px-4 py-3 space-y-1"
+        >
+          {NAV_ITEMS.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              onClick={() => setMobileOpen(false)}
+              className={({ isActive }) =>
+                `block px-3 py-2.5 rounded-lg text-xs font-semibold tracking-[0.16em] uppercase transition-colors ${
+                  isActive ? 'bg-ink text-white' : 'text-ink hover:bg-surface'
+                }`
+              }
+            >
+              {item.label}
+            </NavLink>
+          ))}
+          <NavLink
+            to="/payment"
+            onClick={() => setMobileOpen(false)}
+            className={({ isActive }) =>
+              `block px-3 py-2.5 rounded-lg text-xs font-semibold tracking-[0.16em] uppercase transition-colors ${
+                isActive ? 'bg-ink text-white' : 'text-ink hover:bg-surface'
+              }`
+            }
+          >
+            PAYMENT INFO
+          </NavLink>
+        </nav>
+      )}
+
+      {/* Slim Announcement Strip (like Dheu's green certified strip, styled in obsidian black) */}
+      <div className="bg-ink text-white text-center py-2 px-4 text-[11px] sm:text-xs tracking-[0.14em] uppercase font-medium">
+        <span>PRO PERFORMANCE PICKLEBALL GEAR · VESU, SURAT · FREE SHIPPING ABOVE ₹1,999</span>
+      </div>
+    </header>
   )
 }

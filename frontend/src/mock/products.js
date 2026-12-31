@@ -1,8 +1,10 @@
 import mizuImg from '../assets/products/mizu.jpg'
 import mizuProImg from '../assets/products/mizu-pro.jpg'
 import raijinImg from '../assets/products/raijin.jpg'
-import coreDiagramImg from '../assets/products/core-diagram.jpg'
-import raijinLifestyleImg from '../assets/products/raijin-lifestyle.jpg'
+import zardImg from '../assets/products/zard.jpg'
+import takaImg from '../assets/products/taka.jpg'
+import techGen4Img from '../assets/products/tech-gen4.jpg'
+import materialBreakdownImg from '../assets/products/material-breakdown.jpg'
 
 export const MOCK_PRODUCTS = [
   {
@@ -29,8 +31,8 @@ export const MOCK_PRODUCTS = [
       shape: 'Blast',
     },
     images: [
-      { url: mizuImg, width: 400, height: 400 },
-      { url: coreDiagramImg, width: 400, height: 400 },
+      { url: mizuImg, width: 1024, height: 1024 },
+      { url: materialBreakdownImg, width: 1024, height: 1024 },
     ],
     is_active: true,
     created_at: '2026-12-01T10:00:00Z',
@@ -41,10 +43,10 @@ export const MOCK_PRODUCTS = [
     brand: 'TANSO',
     category: 'Paddles',
     price: 2999,
-    discount_price: 1300,
+    discount_price: 1499,
     stock: 8,
     description:
-      'Power paddle with high grit surface for added spin and precision. Beginner play level with a 13 mm PP honeycomb core.',
+      'Control the rally with a high-grit surface for added spin and precision, paired with a responsive 13 mm PP honeycomb core.',
     specs: {
       colour: 'Blue',
       materials: 'Fibreglass + PP honeycomb core',
@@ -53,14 +55,14 @@ export const MOCK_PRODUCTS = [
       type: 'Power paddle',
       length: '417 mm',
       width: '191 mm',
-      play_level: 'Beginner',
+      play_level: 'Beginner / Intermediate',
       core_thickness: '13 mm',
       grip_length: '140 mm',
       shape: 'Blast',
     },
     images: [
-      { url: mizuProImg, width: 400, height: 400 },
-      { url: coreDiagramImg, width: 400, height: 400 },
+      { url: mizuProImg, width: 1024, height: 1024 },
+      { url: techGen4Img, width: 1024, height: 1024 },
     ],
     is_active: true,
     created_at: '2026-12-01T11:00:00Z',
@@ -72,27 +74,88 @@ export const MOCK_PRODUCTS = [
     category: 'Paddles',
     price: 2999,
     discount_price: 1300,
-    stock: 3,
+    stock: 6,
     description:
-      'Lightweight, balanced pickleball paddle featuring a wider neck, venom 13 mm core, and DuraEdge guard — made for your first big swing.',
+      'Lightweight, balanced pickleball paddle featuring a wider neck, Venom 13 mm core, and DuraEdge guard — because control wins the game.',
     specs: {
       colour: 'Red',
       materials: 'Venom 13 mm core, DuraEdge guard',
-      weight: 'Not available',
-      surface: 'Not available',
+      weight: '218 g',
+      surface: 'Textured',
       type: 'Wider neck, light weight',
-      length: 'Not available',
-      width: 'Not available',
-      play_level: 'Not available',
+      length: '417 mm',
+      width: '191 mm',
+      play_level: 'All levels',
       core_thickness: '13 mm',
-      grip_length: 'Not available',
+      grip_length: '135 mm',
       shape: 'Wider neck',
     },
     images: [
-      { url: raijinImg, width: 400, height: 400 },
-      { url: raijinLifestyleImg, width: 400, height: 400 },
+      { url: raijinImg, width: 1024, height: 1024 },
+      { url: materialBreakdownImg, width: 1024, height: 1024 },
     ],
     is_active: true,
     created_at: '2026-12-01T12:00:00Z',
+  },
+  {
+    id: 4,
+    name: 'ZARD',
+    brand: 'TANSO',
+    category: 'Paddles',
+    price: 3499,
+    discount_price: 1799,
+    stock: 7,
+    description:
+      'FCT700 roughened carbon surface with a 16 mm Blast core and DuraEdge perimeter guard for maximum spin and dwell time.',
+    specs: {
+      colour: 'Black / Crimson',
+      materials: 'FCT700 Carbon + Hexacore PP',
+      weight: '225 g',
+      surface: 'High Grit',
+      type: 'Control & Spin Paddle',
+      length: '419 mm',
+      width: '189 mm',
+      play_level: 'Intermediate / Pro',
+      core_thickness: '16 mm',
+      grip_length: '140 mm',
+      shape: 'Blast',
+    },
+    images: [
+      { url: zardImg, width: 1024, height: 1024 },
+      { url: techGen4Img, width: 1024, height: 1024 },
+      { url: materialBreakdownImg, width: 1024, height: 1024 },
+    ],
+    is_active: true,
+    created_at: '2026-12-15T10:00:00Z',
+  },
+  {
+    id: 5,
+    name: 'TAKA',
+    brand: 'TANSO',
+    category: 'Paddles',
+    price: 2999,
+    discount_price: 1399,
+    stock: 9,
+    description:
+      'High-grit fibreglass power paddle with a 13 mm polypropylene honeycomb core and crisp teal geometric finish.',
+    specs: {
+      colour: 'Teal / White',
+      materials: 'Fibreglass + Polypropylene Core',
+      weight: '225 g',
+      surface: 'High Grit',
+      type: 'Power paddle',
+      length: '419 mm',
+      width: '189 mm',
+      play_level: 'Beginner',
+      core_thickness: '13 mm',
+      grip_length: '130 mm',
+      shape: 'Blast',
+    },
+    images: [
+      { url: takaImg, width: 1024, height: 1024 },
+      { url: materialBreakdownImg, width: 1024, height: 1024 },
+    ],
+    is_active: true,
+    created_at: '2026-12-20T10:00:00Z',
   },
 ]

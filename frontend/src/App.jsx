@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { CartProvider } from './context/CartContext'
-import { TopBar, DesktopSidebar } from './components/Navbar'
+import { TopBar } from './components/Navbar'
 import BottomBar from './components/BottomBar'
 import Footer from './components/Footer'
 import { PageSkeleton } from './components/Skeleton'
@@ -29,33 +29,140 @@ export default function App() {
       <div className="min-h-screen flex flex-col bg-bg text-ink">
         <TopBar />
 
-        <div className="flex-1 w-full max-w-7xl mx-auto px-4 py-6 flex gap-6">
-          <DesktopSidebar />
-
-          <main className="flex-1 min-w-0">
-            <Suspense fallback={<PageSkeleton />}>
-              <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/shop" element={<Shop />} />
-                <Route path="/product/:id" element={<ProductDetail />} />
-                <Route path="/cart" element={<Cart />} />
-                <Route path="/checkout" element={<Checkout />} />
-                <Route path="/order-placed/:orderNo" element={<OrderPlaced />} />
-                <Route path="/track" element={<Track />} />
-                <Route path="/about" element={<About />} />
-                <Route path="/gallery" element={<Gallery />} />
-                <Route path="/videos" element={<Videos />} />
-                <Route path="/payment" element={<PaymentInfo />} />
-                <Route path="/contact" element={<Contact />} />
-                <Route path="/admin/login" element={<AdminLogin />} />
-                <Route path="/admin/forgot-password" element={<ForgotPassword />} />
-                <Route path="/admin/reset-password" element={<ResetPassword />} />
-                <Route path="/admin" element={<AdminDashboard />} />
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </Suspense>
-          </main>
-        </div>
+        <main className="flex-1 w-full">
+          <Suspense
+            fallback={
+              <div className="max-w-7xl mx-auto px-4 py-8">
+                <PageSkeleton />
+              </div>
+            }
+          >
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route
+                path="/shop"
+                element={
+                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                    <Shop />
+                  </div>
+                }
+              />
+              <Route
+                path="/product/:id"
+                element={
+                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                    <ProductDetail />
+                  </div>
+                }
+              />
+              <Route
+                path="/cart"
+                element={
+                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                    <Cart />
+                  </div>
+                }
+              />
+              <Route
+                path="/checkout"
+                element={
+                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                    <Checkout />
+                  </div>
+                }
+              />
+              <Route
+                path="/order-placed/:orderNo"
+                element={
+                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                    <OrderPlaced />
+                  </div>
+                }
+              />
+              <Route
+                path="/track"
+                element={
+                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                    <Track />
+                  </div>
+                }
+              />
+              <Route
+                path="/about"
+                element={
+                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                    <About />
+                  </div>
+                }
+              />
+              <Route
+                path="/gallery"
+                element={
+                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                    <Gallery />
+                  </div>
+                }
+              />
+              <Route
+                path="/videos"
+                element={
+                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                    <Videos />
+                  </div>
+                }
+              />
+              <Route
+                path="/payment"
+                element={
+                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                    <PaymentInfo />
+                  </div>
+                }
+              />
+              <Route
+                path="/contact"
+                element={
+                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                    <Contact />
+                  </div>
+                }
+              />
+              <Route
+                path="/admin/login"
+                element={
+                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                    <AdminLogin />
+                  </div>
+                }
+              />
+              <Route
+                path="/admin/forgot-password"
+                element={
+                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                    <ForgotPassword />
+                  </div>
+                }
+              />
+              <Route
+                path="/admin/reset-password"
+                element={
+                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                    <ResetPassword />
+                  </div>
+                }
+              />
+              <Route
+                path="/admin"
+                element={
+                  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                    <AdminDashboard />
+                  </div>
+                }
+              />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
+        </main>
 
         <Footer />
         <BottomBar />
